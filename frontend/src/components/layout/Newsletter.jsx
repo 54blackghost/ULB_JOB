@@ -1,6 +1,13 @@
-import react, { useState } from "react";
+import  { useState } from "react";
 
-function Newsletter() {
+import { Button } from "../ui/button";
+import { ArrowRight, Check, Mail } from "lucide-react";
+import { toast } from "react-hot-toast";
+//import { dataService } from "../../services/dataService";
+
+
+
+export function Newsletter() {
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
   function submit(e) {

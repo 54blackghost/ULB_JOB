@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export const countries = [
   "Cameroun",
@@ -239,10 +239,7 @@ export const initialData = {
     linkedin: "",
   },
 };
-export const effectiveStatus = (
-  job,
-  today = new Date().toISOString().slice(0, 10),
-) =>
+export const effectiveStatus = (job, today = new Date().toISOString().slice(0, 10)) =>
   job.status === "published" && job.deadline && job.deadline < today ? "expired" : job.status;
 export const isPublicJob = (job) => job.status === "published" || job.status === "expired";
 export const safeExternalUrl = (url) => {
@@ -282,8 +279,9 @@ export const dataService = {
         snapshot = parsed;
       }
     } catch {
-      localStorage.removeItem(key);
-      snapshot = initialData;
+      throw new Error(
+        "Les données locales sont illisibles. Réinitialisez la démonstration dans les paramètres.",
+      );
     }
     window.addEventListener("storage", (event) => {
       if (event.key === key && event.newValue) {
@@ -325,8 +323,6 @@ export const dataService = {
     emit();
   },
 };
-
-
 export function useData() {
   const [data, setData] = useState(initialData);
   const [error, setError] = useState("");
@@ -343,14 +339,8 @@ export function useData() {
     return unsub;
   }, []);
   return { data, error, ready };
-};
-
-
-export function filterJobs(
-  jobs,
-  filters,
-  today = new Date().toISOString().slice(0, 10),
-) {
+}
+export function filterJobs(jobs, filters, today = new Date().toISOString().slice(0, 10)) {
   const q = slugify(filters.query || "");
   return jobs
     .filter(isPublicJob)
@@ -372,9 +362,7 @@ export function filterJobs(
         ? Number(b.isFeatured) - Number(a.isFeatured)
         : b.publishedAt.localeCompare(a.publishedAt),
     );
-};
-
-
+}
 export const statusLabels = {
   draft: "Brouillon",
   published: "Publié",

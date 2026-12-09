@@ -1,21 +1,22 @@
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import HomePage from "./pages/Homepage";
-
+//import JobsPage from "./pages/jobs/JobsPage";
 
 
 
 function App() {
   return (
-       <BrowserRouter>
+      <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
+      
         
       </Routes>
     </BrowserRouter>)
 
           {/* Routes protégées 
-            <Route path="/jobs" element={<JobsPage />} />
+          <Route path="/jobs" element={<JobsPage />} />
         <Route path="/jobs/:slug" element={<JobDetailPage />} />
         <Route path="/stages" element={<JobsPage />} />
         <Route path="/freelance" element={<JobsPage />} />
