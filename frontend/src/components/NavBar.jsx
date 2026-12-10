@@ -23,7 +23,7 @@ export const NavBar = () => {
       <Link to="/freelance" aria-label="Freelance">
         Freelance
       </Link>
-      <Link to="/career-advice" aria-label="Conseils carrière">
+      <Link to="/career_advice" aria-label="Conseils carrière">
         Conseils carrière
       </Link>
     </>

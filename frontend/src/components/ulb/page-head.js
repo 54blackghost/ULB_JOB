@@ -1,8 +1,8 @@
-import React from "react";
+import hero from "@/assets/workplace.asset.json";
 
+export const heroUrl = hero.url;
 
-
-export const pageHead = (title, description, image) => ({
+export const pageHead = (title: string, description: string, image?: string) => ({
   meta: [
     { title: `${title} | ULB JOB` },
     { name: "description", content: description },

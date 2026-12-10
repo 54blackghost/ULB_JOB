@@ -1,9 +1,10 @@
-export default function CareerPage() {
+import { Career_Page } from "../components/ulb/Career_Page";
+
+export const CareerPage = () => {
   return (
-    <main className="page-shell">
-      <p className="eyebrow">ULB JOB</p>
-      <h1>Conseils carrière</h1>
-      <p>Intégrer CareerPage et ArticleCard du fichier source.</p>
-    </main>
+    <>
+    <Career_Page />
+    </>
   );
 }
+export default CareerPage;

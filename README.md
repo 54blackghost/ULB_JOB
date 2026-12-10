@@ -1,261 +1,116 @@
-# ULB JOB - Project Setup Guide
+# 🇨🇲 ULB JOB — Le talent africain mérite les meilleures opportunités.
 
-Complete AI-powered job platform built with Node.js backend and React v17 frontend.
+**Des talents. Des opportunités. Un continent.**
 
-## Architecture
+ULB JOB est une plateforme de découverte d'opportunités professionnelles qui facilite l'accès à l'emploi, aux stages, aux missions freelance et aux opportunités de carrière au Cameroun et partout en Afrique.
 
-### Backend (Node.js + Express + MongoDB)
-- **Location:** `/backend`
-- **Technology:** Express.js, MongoDB with Mongoose, JWT authentication
-- **Features:** RESTful API, AI integration (Google Gemini), Stripe payments
+Notre ambition est simple : rapprocher les talents africains des opportunités qui peuvent transformer leur avenir professionnel.
 
-### Frontend (React v17)
-- **Location:** `/frontend`
-- **Technology:** React 17, React Router v5, Axios
-- **Features:** SPA architecture, Context API for state management
+🌍 **Le talent n'a pas de frontières. Les opportunités non plus.**
 
-## Setup Instructions
+---
 
-### Prerequisites
-- Node.js (v16 or higher)
-- MongoDB (local or Atlas)
-- Google Gemini API key
-- Stripe account (optional, for payments)
+## 🚀 À propos de ULB JOB
 
-### Backend Setup
+Trouver une opportunité professionnelle ne devrait pas être un parcours compliqué.
 
-1. Navigate to backend directory:
-```bash
-cd backend
-npm install
-```
+Entre les annonces dispersées, les informations difficiles à vérifier et le manque de visibilité sur certaines opportunités, les candidats rencontrent encore de nombreux obstacles dans leur recherche d'emploi.
 
-2. Create `.env` file:
-```env
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/ulb-job
-JWT_SECRET=your_super_secret_jwt_key_here
-GEMINI_API_KEY=your_gemini_api_key_here
-STRIPE_SECRET_KEY=sk_test_your_stripe_key_here
-STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
-CLIENT_URL=http://localhost:3000
-```
+ULB JOB veut contribuer à changer cette réalité en centralisant les opportunités professionnelles dans un espace accessible, moderne et simple à utiliser.
 
-3. Start MongoDB (if running locally):
-```bash
-mongod
-```
+Notre plateforme s'adresse notamment :
+- Aux étudiants à la recherche de stages.
+- Aux jeunes diplômés qui souhaitent intégrer le monde professionnel.
+- Aux professionnels à la recherche de nouvelles opportunités.
+- Aux freelances à la recherche de missions.
+- Aux talents africains intéressés par les opportunités locales et internationales.
 
-4. Start the backend server:
-```bash
-npm run dev
-```
+## 🎯 Notre mission
 
-Backend will run on `http://localhost:5000`
+**Rendre les opportunités professionnelles plus accessibles aux talents africains.**
 
-### Frontend Setup
+Nous souhaitons construire un espace où chaque candidat peut découvrir des possibilités, développer son parcours professionnel et avancer vers ses objectifs.
 
-1. Navigate to frontend directory:
-```bash
-cd frontend
-npm install
-```
+## 💼 Ce que tu peux retrouver sur ULB JOB
 
-2. Create `.env` file:
-```env
-REACT_APP_API_URL=http://localhost:5000/api
-```
+### 1. Offres d'emploi
+Découvre des opportunités professionnelles dans différents secteurs d'activité au Cameroun et en Afrique.
 
-3. Start the development server:
-```bash
-npm start
-```
+### 2. Offres de stage
+Accède à des opportunités pour acquérir de l'expérience, développer tes compétences et démarrer ta carrière.
 
-Frontend will run on `http://localhost:5173`
+### 3. Missions freelance
+Découvre des missions et des opportunités de collaboration professionnelle.
 
-## API Endpoints
+### 4. Opportunités de télétravail
+Explore des possibilités de travail à distance et des opportunités accessibles au-delà des frontières.
 
-### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login user
-- `GET /api/auth/me` - Get current user
-- `PUT /api/auth/profile` - Update profile
+### 5. Bourses et formations
+Découvre des possibilités pour poursuivre ton apprentissage et renforcer tes compétences.
 
-### Jobs
-- `GET /api/jobs` - Get all jobs (with filters)
-- `GET /api/jobs/:id` - Get single job
-- `POST /api/jobs` - Create job (recruiter only)
-- `PUT /api/jobs/:id` - Update job
-- `DELETE /api/jobs/:id` - Delete job
+### 6. Création de CV
+Accède à un outil externe de création de CV pour préparer une candidature professionnelle.
 
-### CVs
-- `GET /api/cvs` - Get user's CVs
-- `GET /api/cvs/:id` - Get single CV
-- `POST /api/cvs` - Create CV
-- `PUT /api/cvs/:id` - Update CV
-- `DELETE /api/cvs/:id` - Delete CV
+## 🌍 Notre ambition : le Cameroun et toute l'Afrique
 
-### Applications
-- `GET /api/applications` - Get applications
-- `POST /api/applications` - Apply for job
-- `PUT /api/applications/:id` - Update application status (recruiter)
+ULB JOB démarre avec une attention particulière portée au marché camerounais, tout en ayant une vision panafricaine.
 
-### AI Features
-- `POST /api/ai/recommend-jobs` - Get AI job recommendations
-- `POST /api/ai/optimize-cv` - Optimize CV with AI
-- `POST /api/ai/generate-cover-letter` - Generate cover letter
+Notre ambition est de rendre visibles les opportunités dans les différents pays africains et de faciliter leur accès aux candidats.
 
-### Dashboard
-- `GET /api/dashboard/stats` - Get dashboard statistics
+## ✨ Pourquoi ULB JOB ?
 
-### Payments
-- `POST /api/payments/create-checkout` - Create Stripe checkout session
-- `POST /api/payments/webhook` - Handle Stripe webhooks
+- Une expérience de recherche simple et intuitive.
+- Des opportunités regroupées sur une seule plateforme.
+- Un accès direct aux liens de candidature.
+- Une interface adaptée aux smartphones et aux ordinateurs.
+- Une vision tournée vers les talents africains.
+- Un espace dédié à l'accompagnement professionnel.
 
-## Features
+## 📌 Comment ça fonctionne ?
 
-### For Job Seekers (Candidates)
-- Browse and search jobs with advanced filters
-- AI-powered job recommendations based on profile
-- Create and manage multiple CVs
-- AI CV optimization with ATS scoring
-- Apply to jobs with one click
-- Track application status
-- Get AI-generated cover letters
+1. Visite la plateforme ULB JOB.
+2. Recherche une opportunité selon ton profil ou tes objectifs.
+3. Consulte les informations et les exigences de l'annonce.
+4. Clique sur le bouton de candidature.
+5. Finalise ta candidature sur la plateforme externe indiquée dans l'annonce.
 
-### For Recruiters
-- Post and manage job listings
-- Review and manage applications
-- AI-powered job description optimization
-- Applicant tracking system
-- Update candidate status (pending, reviewing, shortlisted, interviewed, accepted, rejected)
-- Access to candidate profiles and CVs
+**Important :** les annonces sont publiées et administrées par l'équipe ULB JOB. Les candidatures sont effectuées directement auprès des entreprises ou organismes concernés via leurs liens de candidature.
 
-### AI Features (Powered by Google Gemini)
-- Job recommendations with match reasoning
-- CV optimization with ATS scoring
-- Keyword suggestions for CVs
-- Cover letter generation
-- Job description validation
+ULB JOB ne propose pas encore d'espace recruteur permettant aux entreprises de publier elles-mêmes leurs annonces.
 
-### Subscription Plans
+## 🛠️ Technologies
 
-**For Candidates:**
-- Free: Basic features, 1 CV, limited AI usage
-- Basic ($9.99/month): Unlimited CVs, 5 AI optimizations/month
-- Premium ($19.99/month): Unlimited AI features, featured profile
+Le projet frontend s'appuie sur les technologies suivantes, selon la configuration de développement :
 
-**For Recruiters:**
-- Starter ($49.99/month): Up to 5 jobs/month
-- Professional ($99.99/month): Up to 20 jobs/month, AI features
-- Enterprise ($199.99/month): Unlimited jobs, dedicated support
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- Lucide React
 
-## Environment Variables
+**Architecture envisagée :** intégration de Supabase pour la base de données, l'authentification et les services backend dans une prochaine étape.
 
-### Backend `.env`
-```env
-PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-GEMINI_API_KEY=your_gemini_api_key
-STRIPE_SECRET_KEY=your_stripe_secret_key
-STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
-CLIENT_URL=http://localhost:3000
-```
+## 📱 Une plateforme pensée pour tous
 
-### Frontend `.env`
-```env
-REACT_APP_API_URL=http://localhost:5000/api
-```
+ULB JOB accorde une importance particulière à l'expérience mobile afin de rendre la recherche d'opportunités accessible aux candidats utilisant des smartphones.
 
-## Database Models
+## 🚀 Notre vision
 
-### User
-- email, password (hashed with bcrypt)
-- fullName, role (candidate/recruiter/admin)
-- profile (phone, location, bio, skills, experience, education)
-- subscription (plan, status, dates, Stripe IDs)
-- usage tracking (cvOptimizations, aiRecommendations, jobPosts, applications)
+Nous ne voulons pas simplement afficher des annonces.
 
-### Job
-- title, company, description, requirements
-- salary (min, max, currency)
-- location, type, category, skills, benefits
-- recruiter reference
-- status (active/closed/draft)
-- applicationsCount, views
+Nous voulons contribuer à construire un environnement dans lequel les talents africains peuvent découvrir des opportunités, développer leurs compétences et donner une nouvelle dimension à leur carrière.
 
-### CV
-- user reference
-- title, personalInfo (name, email, phone, location, summary)
-- experience, education, skills, certifications, projects
-- atsScore, optimizationSuggestions, keywords
+**ULB JOB — Des talents. Des opportunités. Un continent.**
 
-### Application
-- job reference, candidate reference, cv reference
-- coverLetter
-- status (pending/reviewing/shortlisted/interviewed/rejected/accepted)
-- notes (for recruiters)
+## 🤝 Rejoindre l'aventure
 
-## Deployment
+Que tu sois étudiant, jeune diplômé, professionnel ou simplement à la recherche d'une nouvelle opportunité, ULB JOB est là pour t'accompagner dans ta recherche.
 
-### Backend
-1. Deploy to platforms like Heroku, Railway, or DigitalOcean
-2. Set up MongoDB Atlas for production database
-3. Configure environment variables
-4. Set up Stripe webhooks
+📢 Partage la plateforme autour de toi. Une opportunité partagée peut changer une carrière.
 
-### Frontend
-1. Build the production bundle: `npm run build`
-2. Deploy to Vercel, Netlify, or any static hosting
-3. Configure environment variables
-4. Update API URL to production backend
+**ULB JOB — Le prochain chapitre de ta carrière commence ici.**
 
-## Testing
+---
 
-### Backend API Testing
-Use Postman or curl to test API endpoints:
-
-```bash
-# Register user
-curl -X POST http://localhost:5000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"password123","fullName":"Test User","role":"candidate"}'
-
-# Login
-curl -X POST http://localhost:5000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"password123"}'
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **MongoDB connection error**
-   - Ensure MongoDB is running
-   - Check connection string in `.env`
-
-2. **CORS errors**
-   - Verify CLIENT_URL in backend `.env` matches frontend URL
-   - Check CORS configuration in `server.js`
-
-3. **API not responding**
-   - Check if backend server is running on correct port
-   - Verify REACT_APP_API_URL in frontend `.env`
-
-4. **Stripe payment issues**
-   - Use test mode keys for development
-   - Set up webhook endpoint in Stripe dashboard
-
-## Support
-
-For issues or questions:
-- Check the documentation
-- Review error logs in console
-- Verify environment variables are set correctly
-- Ensure all dependencies are installed
-
-## License
-
-Proprietary - All rights reserved
+*© ULB JOB. Tous droits réservés.*

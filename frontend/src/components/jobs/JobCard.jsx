@@ -1,12 +1,13 @@
-import { ArrowUpRight, Clock3, MapPin, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import { displayDate, effectiveStatus, safeExternalUrl } from "../../assets/data.js";
+import { ArrowUpRight, Clock3, MapPin, Sparkles } from "lucide-react";
 
+import { displayDate, effectiveStatus, safeExternalUrl } from "../../features/jobs/store";
 
-export const JobCard = ({ job }) => {
+export function JobCard({ job }) {
   const status = effectiveStatus(job);
   const recent =
     status === "published" && (Date.now() - Date.parse(job.publishedAt)) / 86400000 < 7;
+
   return (
     <article className={`job-card ${job.isFeatured ? "featured" : ""}`}>
       <div className="flex items-start justify-between gap-3">
@@ -67,5 +68,3 @@ export const JobCard = ({ job }) => {
     </article>
   );
 }
-
-export default JobCard;

@@ -1,11 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import { SearchBar } from '../components/jobs/SearchBar';
-import { JobCard } from '../components/jobs/JobCard';
-import { ArticleCard } from '../components/career/ArticleCard';
+import { JobCard } from './jobs/JobCards';
+import { ArticleCard } from './career/ArticleCards';
 import { Button } from '../components/ui/button';
 import { BriefcaseBusiness, Globe2, SparklesIcon, Zap, MapPin, ArrowUpRight, ArrowRight, FileText } from 'lucide-react';
-import hero from "../assets/workplace.asset.json";
 import {
   useData,
   dataService,
@@ -37,14 +36,14 @@ export const HeroSection = () => {
                 return data;
             },
         });
-    const heroUrl = hero.url;
+    
     const categoryIcons = [BriefcaseBusiness,  Globe2];
     const categories = data?.categories ?? [];
     return (
       <><section className="hero">
           <img
-              className="hero-photo"
-              src={heroUrl}
+              className="hero-photo object-cover"
+              src='./src/assets/images/hero.png'
               alt="Jeunes professionnels africains travaillant ensemble dans un bureau moderne" />
           <div className="hero-shade" />
           <div className="page-width hero-content">
@@ -254,3 +253,4 @@ export const HeroSection = () => {
       </>
   );
 }
+export default HeroSection;

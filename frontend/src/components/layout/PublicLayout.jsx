@@ -1,11 +1,17 @@
 import react, { useState } from "react";
+import { Link } from "react-router-dom";
+import { Newsletter } from "../layout/Newsletter";
+import { Button } from "../ui/button";
+import { FileText, ArrowUpRight, Menu, X } from "lucide-react";
+import { Brand } from '../layout/Brand';
+import { safeExternalUrl, useData } from "../../assets/data";
 
 export function PublicLayout({ children }) {
   const [open, setOpen] = useState(false);
   const { data } = useData();
   const nav = (
     <>
-      <Link to="/" activeOptions={{ exact: true }}>
+      <Link to="/">
         Accueil
       </Link>
       <Link to="/jobs">Offres d’emploi</Link>

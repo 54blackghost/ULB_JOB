@@ -1,12 +1,17 @@
-
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
 @import "tailwindcss" source(none);
 @source "../src";
-
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
 /*
-*@import "tw-animate-css";
  * Design system definition.
  *
  * The design lives in this file: oklch color tokens on the shadcn variables
@@ -1099,4 +1104,19 @@ progress::-moz-progress-bar {
     transition: none !important;
     animation: none !important;
   }
+}
+.google-signin {
+  background: var(--google-background);
+  color: var(--google-foreground);
+  border-color: var(--google-border);
+}
+:root {
+  --google-background: #FFFFFF;
+  --google-foreground: #1F1F1F;
+  --google-border: #747775;
+}
+.dark {
+  --google-background: #131314;
+  --google-foreground: #E3E3E3;
+  --google-border: #8E918F;
 }

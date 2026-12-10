@@ -1,7 +1,10 @@
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import HomePage from "./pages/Homepage";
-//import JobsPage from "./pages/jobs/JobsPage";
+import Jobs from "./pages/Job/Jobs";
+import JobDetailPage from "./pages/Job/JobDetailPage";
+import CareerPage from "./pages/CareerPage";
+
 
 
 
@@ -10,16 +13,21 @@ function App() {
       <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/jobs" element={<Jobs />} />
+        <Route path="/jobs/:slug" element={<JobDetailPage />} />
+        <Route path="/stages" element={<Jobs />} />
+        <Route path="/freelance" element={<Jobs />} />
+        <Route path="/career_advice" element={<CareerPage />} />
       
         
       </Routes>
     </BrowserRouter>)
 
           {/* Routes protégées 
-          <Route path="/jobs" element={<JobsPage />} />
-        <Route path="/jobs/:slug" element={<JobDetailPage />} />
-        <Route path="/stages" element={<JobsPage />} />
-        <Route path="/freelance" element={<JobsPage />} />
+          
+        
+        
+        
         <Route path="/remote" element={<JobsPage />} />
         <Route path="/career-advice" element={<CareerPage />} />
         <Route path="/career-advice/:slug" element={<CareerPage />} />

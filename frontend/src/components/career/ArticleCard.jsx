@@ -1,12 +1,14 @@
-import React from 'react'
-import { ArrowUpRight, HdIcon } from 'lucide-react';
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+
 
 export const ArticleCard = ({ article }) => {
   const Icon = article.icon;
+
   return (
-    <Link to="/career-advice/$slug" params={{ slug: article.slug }} className="article-card">
+    <Link to={`/career-advice/${article.slug}`} className="article-card">
       <div className="article-art">
-        <HdIcon />
+        <Icon />
       </div>
       <p className="text-[10px] font-bold text-muted-foreground mb-2">
         {article.category} · 4 MIN DE LECTURE
@@ -21,3 +23,4 @@ export const ArticleCard = ({ article }) => {
   );
 }
 
+export default ArticleCard;
