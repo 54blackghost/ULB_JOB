@@ -1,10 +1,13 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import { Brand } from './layout/Brand';
+import { canAccessAdmin } from "../features/auth/roles";
 import { safeExternalUrl, useData } from "../assets/data";
+import { useAccount } from "../features/auth/session";
 
 export const Footer = () => {
   const { data } = useData();
+  const { role } = useAccount();
   return (
    
       <footer className="site-footer">
@@ -25,6 +28,8 @@ export const Footer = () => {
                 <Link to="/stages">Stages</Link>
                 <Link to="/freelance">Freelance</Link>
                 <Link to="/career-advice">Conseils carrière</Link>
+                <Link to="/pricing">Tarifs</Link>
+                <Link to="/subscription">Abonnement</Link>
               </div>
             </div>
             <div>
@@ -43,34 +48,26 @@ export const Footer = () => {
             <div>
               <h3>Restons en contact</h3>
               <div className="grid gap-1">
-                <Link to="/contact" aria-label="Contact">
-                  Contact
-                </Link>
+                <Link to="/contact">Contact</Link>
                 {safeExternalUrl(data.settings.linkedin) && (
-                                  <a href={data.settings.linkedin} target="_blank" rel="noopener noreferrer">
-                                    LinkedIn
-                                  </a>
+                  <a href={data.settings.linkedin} target="_blank" rel="noopener noreferrer">
+                    LinkedIn
+                  </a>
                 )}
                 {safeExternalUrl(data.settings.whatsapp) && (
-                    <a href={data.settings.whatsapp} target="_blank" rel="noopener noreferrer">
+                  <a href={data.settings.whatsapp} target="_blank" rel="noopener noreferrer">
                     WhatsApp
-                    </a>
+                  </a>
                 )}
-                <Link to="/admin" aria-label="Administration démo">
-                  Administration démo
-                </Link>
+                {canAccessAdmin(role) && <Link to="/admin">Administration</Link>}
               </div>
             </div>
           </div>
-          <div className="footer-bottom">
+           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} ULB JOB. Tous droits réservés.</span>
             <div className="flex flex-wrap gap-5">
-              <Link to="/privacy" aria-label="Politique de confidentialité">
-                Politique de confidentialité
-              </Link>
-              <Link to="/terms" aria-label="Conditions d’utilisation">
-                Conditions d’utilisation
-              </Link>
+              <Link to="/privacy">Politique de confidentialité</Link>
+              <Link to="/terms">Conditions d’utilisation</Link>
               <span>Fait pour les talents africains.</span>
             </div>
           </div>

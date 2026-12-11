@@ -4,10 +4,12 @@ import { Link } from 'react-router-dom';
 import { Brand } from '../components/layout/Brand';
 import { Button } from '../components/ui/button';
 import { FileText, ArrowUpRight, Menu, X } from 'lucide-react';
+import { useAccount } from "../features/auth/session";
 
 
 export const NavBar = () => {
    const [open, setOpen] = useState(false);
+   const {user, role, ready} = useAccount();
   const { data } = useData();
   const nav = (
     <>
@@ -23,7 +25,7 @@ export const NavBar = () => {
       <Link to="/freelance" aria-label="Freelance">
         Freelance
       </Link>
-      <Link to="/career_advice" aria-label="Conseils carrière">
+      <Link to="/career-advice" aria-label="Conseils carrière">
         Conseils carrière
       </Link>
     </>
@@ -37,8 +39,9 @@ export const NavBar = () => {
             {nav}
           </nav>
           <div className="flex items-center gap-2">
+           
             <Button asChild className="hidden sm:inline-flex h-10 text-xs">
-              <Link to="/create-cv">
+              <Link to="https://cv.soft-altsoft.com/" aria-label="Créer mon CV">
                 <FileText />
                 Créer mon CV
                 <ArrowUpRight />
@@ -52,16 +55,22 @@ export const NavBar = () => {
               onClick={() => setOpen(!open)}
             >
               {open ? <X /> : <Menu />}
-            </Button>
+            </Button>          
           </div>
         </div>
       </header>
       {open && (
         <nav className="mobile-nav" aria-label="Navigation mobile" onClick={() => setOpen(false)}>
           {nav}
-          <Link to="/create-cv">Créer mon CV</Link>
+          <Link to="/pricing">Tarifs</Link>
+          <Link to="/subscription">Abonnement</Link>
+          <Link to="https://cv.soft-altsoft.com/" aria-label="Créer mon CV">
+            Créer mon CV
+          </Link>
+          
         </nav>
       )}
+      
       
       
     </>

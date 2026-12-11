@@ -1,37 +1,43 @@
-import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import HomePage from "./pages/Homepage";
+
+import LandingPage from "./pages/landingPage";
+import LogPage from "./pages/LogPage";
+import SignPage from "./pages/SignPage";
+//import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import HomePage from "./pages/HomePage";
 import Jobs from "./pages/Job/Jobs";
 import JobDetailPage from "./pages/Job/JobDetailPage";
 import CareerPage from "./pages/CareerPage";
-
-
-
-
 function App() {
   return (
       <BrowserRouter>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/homepage" element={<HomePage />} />
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/jobs/:slug" element={<JobDetailPage />} />
         <Route path="/stages" element={<Jobs />} />
         <Route path="/freelance" element={<Jobs />} />
-        <Route path="/career_advice" element={<CareerPage />} />
+        <Route path="/remote" element={<Jobs />} />
+        <Route path="/career-advice" element={<CareerPage />} />
+        <Route path="/career-advice/:slug" element={<CareerPage />} />
+        
       
+        <Route path="/login" element={<LogPage />} />
+        <Route path="/signup" element={<SignPage />} />
+        
+
         
       </Routes>
     </BrowserRouter>)
 
           {/* Routes protégées 
-          
+           
         
+
+
         
-        
-        <Route path="/remote" element={<JobsPage />} />
-        <Route path="/career-advice" element={<CareerPage />} />
-        <Route path="/career-advice/:slug" element={<CareerPage />} />
-        <Route path="/create-cv" element={<CvPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
@@ -46,14 +52,7 @@ function App() {
             }
           />
 
-          <Route
-            path="/cv-builder"
-            element={
-              <PrivateRoute>
-                <CVBuilderPage />
-              </PrivateRoute>
-            }
-          />
+          
 
           <Route
             path="/applications"

@@ -1,8 +1,8 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import { SearchBar } from '../components/jobs/SearchBar';
-import { JobCard } from './jobs/JobCards';
-import { ArticleCard } from './career/ArticleCards';
+import { JobCard } from './jobs/JobCard';
+import { ArticleCard } from './career/ArticleCard';
 import { Button } from '../components/ui/button';
 import { BriefcaseBusiness, Globe2, SparklesIcon, Zap, MapPin, ArrowUpRight, ArrowRight, FileText } from 'lucide-react';
 import {
