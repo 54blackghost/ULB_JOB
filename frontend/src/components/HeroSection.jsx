@@ -167,7 +167,7 @@ export const HeroSection = () => {
                       <h2>Ton CV est ton premier ambassadeur.</h2>
                       <p>Prépare un CV professionnel et donne plus de force à tes candidatures.</p>
                       <Button asChild className="mt-6 h-11 text-xs">
-                          <Link to="/create-cv">
+                          <Link to="https://cv.soft-altsoft.com/">
                               Créer mon CV maintenant
                               <ArrowUpRight />
                           </Link>

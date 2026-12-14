@@ -18,7 +18,7 @@ export const CVSection = () => {
               ))}
             </ul>
             
-              <a href='#' target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-navy px-7 py-3.5 text-sm font-semibold text-navy-foreground shadow-lift transition-transform hover:-translate-y-0.5">
+              <a href='/homepage' target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-navy px-7 py-3.5 text-sm font-semibold text-navy-foreground shadow-lift transition-transform hover:-translate-y-0.5">
                 Créer mon CV maintenant
               </a>
            

@@ -1,13 +1,16 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import LandingPage from "./pages/landingPage";
-import LogPage from "./pages/LogPage";
-import SignPage from "./pages/SignPage";
-//import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import HomePage from "./pages/HomePage";
 import Jobs from "./pages/Job/Jobs";
 import JobDetailPage from "./pages/Job/JobDetailPage";
 import CareerPage from "./pages/CareerPage";
+import LoginPage from "./features/auth/Login";
+import ForgotPage from "./features/auth/forgot";
+import SigninPage from "./features/auth/Signin";
+import { ResetPage } from "./features/auth/reset";
+
+
 function App() {
   return (
       <BrowserRouter>
@@ -23,8 +26,11 @@ function App() {
         <Route path="/career-advice/:slug" element={<CareerPage />} />
         
       
-        <Route path="/login" element={<LogPage />} />
-        <Route path="/signup" element={<SignPage />} />
+        <Route path="/login" element={<LoginPage/>} />
+        <Route path="/forgot-password" element={<ForgotPage />} />
+        <Route path="/signin" element={<SigninPage />} />
+        <Route path="/reset-password" element={<ResetPage />} />
+        
         
 
         
@@ -37,7 +43,7 @@ function App() {
 
 
         
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />

@@ -30,7 +30,7 @@ export function PublicLayout({ children }) {
           </nav>
           <div className="flex items-center gap-2">
             <Button asChild className="hidden sm:inline-flex h-10 text-xs">
-              <Link to="/create-cv">
+              <Link to="https://cv.soft-altsoft.com/">
                 <FileText />
                 Créer mon CV
                 <ArrowUpRight />
