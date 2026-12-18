@@ -1,22 +1,14 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
-import { SearchBar } from '../components/jobs/SearchBar';
+
 import { JobCard } from './jobs/JobCard';
 import { ArticleCard } from './career/ArticleCard';
 import { Button } from '../components/ui/button';
 import { BriefcaseBusiness, Globe2, SparklesIcon, Zap, MapPin, ArrowUpRight, ArrowRight, FileText } from 'lucide-react';
 import {
   useData,
-  dataService,
   filterJobs,
-  effectiveStatus,
-  canApply,
   isPublicJob,
-  displayDate,
-  countries,
-  contracts,
-  categoryNames,
-  safeExternalUrl,
 } from "../assets/data";
 import { useQuery } from "@tanstack/react-query";
 
@@ -62,7 +54,7 @@ export const HeroSection = () => {
                   Découvre des offres d’emploi, des stages et des opportunités professionnelles au
                   Cameroun et partout en Afrique.
               </p>
-              <SearchBar />
+             
               <div className="quick-links">
                   <span className="mr-1 opacity-70">À la recherche de :</span>
                   <Link to="/jobs">Emploi</Link>
