@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowUpRight,
+  Banknote,
   BriefcaseBusiness,
   ChevronLeft,
   Clock3,
@@ -15,43 +16,81 @@ import {
 import { toast } from "sonner";
 
 import { Button } from "../../components/ui/button";
-import {
-  canApply,
-  displayDate,
-  effectiveStatus,
-  isPublicJob,
-  safeExternalUrl,
-  useData,
-} from "../../features/jobs/store";
+import { displayDate, effectiveStatus, statusLabels } from "../../features/jobs/store";
+import { ApplyPanel, SaveButton } from "../../features/applications/ApplyPanel";
+import { CompanyLogo } from "../../features/recruiter/CompanyLogo";
+import { useAuth } from "../../context/AuthContext";
+import { fetchJobBySlug, usePublicJobs } from "../../services/jobs";
 
 import { JobCard } from "../../components/jobs/JobCard";
 import { PublicLayout } from "../layout/PublicLayout";
+import { QueryState } from "../layout/Workspace";
+
+const List = ({ items }) => (
+  <ul>
+    {items.map((item, i) => (
+      <li key={i}>{item}</li>
+    ))}
+  </ul>
+);
+
+const salary = ({ salaryMin, salaryMax, currency }) => {
+  const [min, max] = [salaryMin, salaryMax].map((n) => n?.toLocaleString("fr-FR"));
+  if (min && max) return `${min === max ? min : `${min} – ${max}`} ${currency}`;
+  if (min) return `À partir de ${min} ${currency}`;
+  return max && `Jusqu’à ${max} ${currency}`;
+};
+
+const Similar = ({ job }) => {
+  const query = usePublicJobs({ category: job.category }, 1, 4);
+  const jobs = (query.data?.jobs ?? []).filter((j) => j.id !== job.id).slice(0, 3);
+  if (!jobs.length) return null;
+  return (
+    <section className="section bg-muted">
+      <div className="page-width">
+        <div className="section-heading">
+          <h2>D’autres opportunités pour toi</h2>
+        </div>
+        <div className="job-grid">
+          {jobs.map((j) => (
+            <JobCard job={j} key={j.id} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
 
 export const JobDetail = ({ slug }) => {
-  const { data, ready } = useData();
-  const job = data.jobs.find((j) => j.slug === slug && isPublicJob(j));
+  const { user, ready } = useAuth();
+  // La clé contient le visiteur : un brouillon n'est visible que de son entreprise.
+  const query = useQuery({
+    queryKey: ["jobs", "detail", user?.id ?? "anon", slug],
+    queryFn: () => fetchJobBySlug(slug),
+    enabled: ready,
+  });
+  return (
+    <PublicLayout>
+      <QueryState query={query}>
+        {(job) =>
+          job ? (
+            <JobContent job={job} />
+          ) : (
+            <div className="empty-state">
+              <h1 className="text-2xl font-bold">Cette offre n’est pas disponible.</h1>
+              <Button asChild className="mt-5">
+                <Link to="/jobs">Toutes les opportunités</Link>
+              </Button>
+            </div>
+          )
+        }
+      </QueryState>
+    </PublicLayout>
+  );
+};
 
-  if (!ready)
-    return (
-      <PublicLayout>
-        <div className="page-width section">
-          <div className="h-72 animate-pulse bg-muted" />
-        </div>
-      </PublicLayout>
-    );
-  if (!job)
-    return (
-      <PublicLayout>
-        <div className="empty-state">
-          <h1 className="text-2xl font-bold">Cette offre n’est pas disponible.</h1>
-          <Button asChild className="mt-5">
-            <Link to="/jobs">Toutes les opportunités</Link>
-          </Button>
-        </div>
-      </PublicLayout>
-    );
-
-  const expired = effectiveStatus(job) === "expired";
+const JobContent = ({ job }) => {
+  const status = effectiveStatus(job);
   const share = (platform) => {
     const url = encodeURIComponent(window.location.href);
     const dest =
@@ -60,17 +99,9 @@ export const JobDetail = ({ slug }) => {
         : `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
     window.open(dest, "_blank", "noopener,noreferrer");
   };
-  const similar = data.jobs
-    .filter(
-      (j) =>
-        isPublicJob(j) &&
-        j.id !== job.id &&
-        (j.category === job.category || j.country === job.country),
-    )
-    .slice(0, 3);
 
   return (
-    <PublicLayout>
+    <>
       <section className="page-title">
         <div className="page-width">
           <Link to="/jobs" className="section-link mb-6">
@@ -78,22 +109,26 @@ export const JobDetail = ({ slug }) => {
             Toutes les opportunités
           </Link>
           <div className="flex items-start gap-5">
-            <div className="company-avatar">
-              {job.companyName
-                .split(" ")
-                .map((s) => s[0])
-                .slice(0, 2)
-                .join("")}
-            </div>
-            <div>
-              <div className="flex gap-2 mb-3">
+            <CompanyLogo company={{ name: job.companyName, logo_url: job.companyLogo }} />
+            <div className="min-w-0 break-words">
+              <div className="flex flex-wrap gap-2 mb-3">
                 <span className="tag">{job.category}</span>
-                {expired && <span className="tag text-destructive">Offre expirée</span>}
+                {status !== "published" && (
+                  <span className="tag text-destructive">Offre {statusLabels[status].toLowerCase()}</span>
+                )}
+                {job.isUrgent && <span className="tag text-destructive">Urgent</span>}
                 {job.isFeatured && <span className="tag tag-featured">À la une</span>}
               </div>
               <h1>{job.title}</h1>
               <p>
-                {job.companyName} · {job.city}, {job.country}
+                {job.companySlug ? (
+                  <Link className="underline" to={`/companies/${job.companySlug}`}>
+                    {job.companyName}
+                  </Link>
+                ) : (
+                  job.companyName
+                )}{" "}
+                · {job.city}, {job.country}
               </p>
             </div>
           </div>
@@ -101,30 +136,36 @@ export const JobDetail = ({ slug }) => {
       </section>
       <div className="page-width detail-layout">
         <article className="prose-job">
-          <p className="demo-notice">
-            {job.id.startsWith("demo-")
-              ? "Annonce fictive de démonstration. Aucun recrutement réel ni candidature active."
-              : "Annonce enregistrée localement dans la démonstration."}
-          </p>
           <h2>À propos de cette opportunité</h2>
-          <p>{job.description}</p>
-          <h2>Tes missions</h2>
-          <ul>
-            {job.responsibilities.map((r, i) => (
-              <li key={i}>{r}</li>
-            ))}
-          </ul>
-          <h2>Le profil recherché</h2>
-          <p>{job.experienceLevel}</p>
-          <ul>
-            {job.requirements.map((r, i) => (
-              <li key={i}>{r}</li>
-            ))}
-          </ul>
+          <p className="break-words whitespace-pre-line">{job.description}</p>
+          {job.responsibilities.length > 0 && (
+            <>
+              <h2>Tes missions</h2>
+              <List items={job.responsibilities} />
+            </>
+          )}
+          {job.requirements.length > 0 && (
+            <>
+              <h2>Le profil recherché</h2>
+              <List items={job.requirements} />
+            </>
+          )}
+          {job.requiredSkills.length > 0 && (
+            <>
+              <h2>Compétences recherchées</h2>
+              <div className="flex flex-wrap gap-2">
+                {job.requiredSkills.map((skill) => (
+                  <span className="tag break-all" key={skill}>
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
           {job.benefits && (
             <>
               <h2>Ce que nous proposons</h2>
-              <p>{job.benefits}</p>
+              <p className="break-words whitespace-pre-line">{job.benefits}</p>
             </>
           )}
           {job.address && (
@@ -148,7 +189,8 @@ export const JobDetail = ({ slug }) => {
             [MapPin, "Localisation", `${job.city}, ${job.country}`],
             [BriefcaseBusiness, "Contrat", job.contractType],
             [Laptop, "Mode de travail", job.locationType],
-            [Users, "Expérience", job.experienceLevel],
+            [Users, "Expérience", job.experienceLevel ?? "Non précisée"],
+            [Banknote, "Salaire", salary(job) ?? "Non précisé"],
             [Clock3, "Publication", displayDate(job.publishedAt)],
             [Target, "Date limite", displayDate(job.deadline)],
           ].map(([Icon, label, value]) => {
@@ -162,36 +204,10 @@ export const JobDetail = ({ slug }) => {
               </div>
             );
           })}
-          {job.salaryMin !== undefined && (
-            <p className="text-sm mb-5">
-              Salaire : {job.salaryMin.toLocaleString("fr-FR")}
-              {job.salaryMax !== undefined
-                ? ` – ${job.salaryMax.toLocaleString("fr-FR")}`
-                : ""}{" "}
-              {job.currency}
-            </p>
-          )}
-          {canApply(job) ? (
-            <Button className="w-full h-12" asChild>
-              <a
-                href={safeExternalUrl(job.applicationUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                POSTULER MAINTENANT
-                <ArrowUpRight />
-              </a>
-            </Button>
-          ) : (
-            <Button className="w-full h-12" disabled>
-              {expired ? "OFFRE EXPIRÉE" : "CANDIDATURE NON DISPONIBLE"}
-            </Button>
-          )}
-          <p className="text-[11px] text-muted-foreground mt-3 leading-relaxed">
-            {expired
-              ? "La date limite de cette annonce est dépassée."
-              : "Les candidatures s’effectuent sur le site externe fourni dans l’annonce."}
-          </p>
+          <ApplyPanel job={job} />
+          <div className="mt-3">
+            <SaveButton jobId={job.id} />
+          </div>
           <div className="border-t border-border mt-6 pt-5">
             <p className="text-xs font-bold mb-3">Partager cette opportunité</p>
             <div className="flex gap-2">
@@ -233,22 +249,9 @@ export const JobDetail = ({ slug }) => {
           </div>
         </aside>
       </div>
-      {similar.length > 0 && (
-        <section className="section bg-muted">
-          <div className="page-width">
-            <div className="section-heading">
-              <h2>D’autres opportunités pour toi</h2>
-            </div>
-            <div className="job-grid">
-              {similar.map((j) => (
-                <JobCard job={j} key={j.id} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-    </PublicLayout>
+      <Similar job={job} />
+    </>
   );
-}
+};
 
 export default JobDetail;

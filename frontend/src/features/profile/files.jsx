@@ -2,7 +2,9 @@ import { useRef, useState } from "react";
 import { FileText, Trash2, Upload, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../../components/ui/button";
-import { cvLink, fileRules, profileError } from "../../services/profile";
+import { errorMessage } from "../../services/errors";
+import { fileRules } from "../../services/files";
+import { cvLink } from "../../services/profile";
 
 export const Avatar = ({ url, className = "size-24" }) => (
   <span
@@ -52,7 +54,7 @@ export const FilePicker = ({ bucket, label, current, onChange }) => {
       await onChange(file);
       toast.success(file ? "Fichier enregistré." : "Fichier supprimé.");
     } catch (e) {
-      toast.error(profileError(e));
+      toast.error(errorMessage(e));
     } finally {
       setBusy(false);
     }

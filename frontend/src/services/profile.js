@@ -1,9 +1,6 @@
 import { supabase } from "../lib/supabase-client";
-
-const unwrap = ({ data, error }) => {
-  if (error) throw error;
-  return data;
-};
+import { unwrap } from "./errors";
+import { publicUrl, removeFile, removePublicFile, replaceImage, upload } from "./files";
 
 /** Profil complet. « contact » est null si le visiteur n'a pas accès aux coordonnées. */
 export const fetchFullProfile = async (userId) => {
@@ -121,59 +118,10 @@ export const deleteSkill = async (userId, item) =>
 
 // ---------------------------------------------------------------- fichiers
 
-const images = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-const documents = {
-  "application/pdf": "pdf",
-  "application/msword": "doc",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
-};
-
-// Mêmes limites que les buckets Supabase, pour prévenir avant l'envoi.
-export const fileRules = {
-  avatars: { types: images, maxMb: 2, label: "JPG, PNG ou WebP, 2 Mo maximum" },
-  portfolio: { types: images, maxMb: 5, label: "JPG, PNG ou WebP, 5 Mo maximum" },
-  cvs: { types: documents, maxMb: 5, label: "PDF, DOC ou DOCX, 5 Mo maximum" },
-};
-
-/** Erreur dont le message peut être montré tel quel. */
-export class UserError extends Error {}
-
-const upload = async (bucket, userId, file) => {
-  const { types, maxMb, label } = fileRules[bucket];
-  // Certains systèmes ne renseignent pas le type : on le déduit alors de l'extension.
-  const extension = file.name.split(".").pop().toLowerCase();
-  const type = file.type || Object.keys(types).find((t) => types[t] === extension);
-  if (!types[type] || file.size > maxMb * 1024 * 1024)
-    throw new UserError(`Fichier refusé. Formats acceptés : ${label}.`);
-  const path = `${userId}/${crypto.randomUUID()}.${types[type]}`;
-  unwrap(await supabase.storage.from(bucket).upload(path, new File([file], file.name, { type })));
-  return path;
-};
-
-const publicUrl = (bucket, path) => supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
-
-// Le nettoyage d'un ancien fichier ne doit jamais faire échouer l'enregistrement.
-const removeFile = async (bucket, path) => {
-  const { error } = await supabase.storage.from(bucket).remove([path]);
-  if (error) console.error(error);
-};
-
-/** Supprime une image publique si elle se trouve bien dans notre stockage. */
-const removePublicFile = async (bucket, url) => {
-  const path = url?.split(`/object/public/${bucket}/`)[1];
-  if (path) await removeFile(bucket, path);
-};
-
-export const changeAvatar = async (userId, file, oldUrl) => {
-  const path = file && (await upload("avatars", userId, file));
-  try {
-    await updateProfile(userId, { avatar_url: path ? publicUrl("avatars", path) : null });
-  } catch (error) {
-    if (path) await removeFile("avatars", path);
-    throw error;
-  }
-  await removePublicFile("avatars", oldUrl);
-};
+export const changeAvatar = (userId, file, oldUrl) =>
+  replaceImage("avatars", userId, file, oldUrl, (url) =>
+    updateProfile(userId, { avatar_url: url }),
+  );
 
 export const changeCv = async (userId, file, oldPath) => {
   const path = file ? await upload("cvs", userId, file) : null;
@@ -211,12 +159,4 @@ export const savePortfolio = async (userId, { image, ...values }, existing) => {
 export const deletePortfolio = async (item) => {
   await deleteItem("portfolios", item);
   await removePublicFile("portfolio", item.image_url);
-};
-
-export const profileError = (error) => {
-  if (error instanceof UserError) return error.message;
-  console.error(error);
-  if (error?.code === "23505") return "Cet élément est déjà dans ta liste.";
-  if (error?.code === "23514") return "Une information n’est pas valide. Vérifie les champs.";
-  return "L’enregistrement a échoué. Réessaie dans un instant.";
 };

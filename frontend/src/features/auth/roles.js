@@ -17,4 +17,5 @@ export const accountTypes = [
 
 // Ces fonctions ne servent qu'à l'affichage : les vraies permissions sont dans la base (RLS).
 export const canAccessAdmin = (role) => role === "admin" || role === "super_admin";
+export const canRecruit = (role) => role === "recruiter" || role === "company" || canAccessAdmin(role);
 export const canManageRoles = (role) => role === "super_admin";

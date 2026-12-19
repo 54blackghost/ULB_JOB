@@ -19,7 +19,6 @@ export const Footer = () => {
                 Le talent africain mérite les meilleures opportunités. Emplois, stages et nouveaux
                 horizons, au Cameroun et partout en Afrique.
               </p>
-              <p className="mt-3">Offres et organismes de démonstration.</p>
             </div>
             <div>
               <h3>Explorer</h3>

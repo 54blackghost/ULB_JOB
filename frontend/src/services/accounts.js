@@ -1,9 +1,5 @@
 import { supabase } from "../lib/supabase-client";
-
-const unwrap = ({ data, error }) => {
-  if (error) throw error;
-  return data;
-};
+import { unwrap } from "./errors";
 
 export const fetchAccount = async (userId) =>
   unwrap(
@@ -26,3 +22,5 @@ export const setUserRole = async (userId, role) =>
 
 export const setUserSuspended = async (userId, suspended) =>
   unwrap(await supabase.rpc("admin_set_user_suspended", { target_user: userId, suspended }));
+
+export const fetchAdminStats = async () => unwrap(await supabase.rpc("admin_get_stats"));

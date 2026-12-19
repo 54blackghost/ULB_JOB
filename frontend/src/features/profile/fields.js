@@ -1,5 +1,5 @@
 import { countries } from "../jobs/store";
-import { fileRules } from "../../services/profile";
+import { fileRules } from "../../services/files";
 
 export const availabilityLabels = {
   unspecified: "Non précisée",

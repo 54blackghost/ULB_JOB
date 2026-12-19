@@ -3,63 +3,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, expect, test, vi } from "vitest";
 
-// Faux Supabase : renvoie les lignes de « tables » et enregistre chaque écriture.
-const { tables, calls, uid } = vi.hoisted(() => ({
-  tables: {},
-  calls: [],
-  uid: "00000000-0000-4000-8000-000000000001",
-}));
+import { calls, tables, uid } from "./fake-supabase";
 
-vi.mock("../lib/supabase-client", () => {
-  const from = (table) => {
-    let single = false;
-    const op = { table, filters: {} };
-    const run = () => {
-      if (op.kind) calls.push(op);
-      const rows = op.kind ? [op.values ?? {}] : (tables[table] ?? []);
-      return Promise.resolve({ data: single ? (rows[0] ?? null) : rows, error: null, count: 0 });
-    };
-    const query = {
-      select: () => query,
-      order: () => query,
-      ilike: () => query,
-      eq: (column, value) => ((op.filters[column] = value), query),
-      insert: (values) => (Object.assign(op, { kind: "insert", values }), query),
-      update: (values) => (Object.assign(op, { kind: "update", values }), query),
-      delete: () => ((op.kind = "delete"), query),
-      single: () => ((single = true), query),
-      maybeSingle: () => ((single = true), query),
-      then: (ok, ko) => run().then(ok, ko),
-    };
-    return query;
-  };
-  const storage = {
-    from: (bucket) => ({
-      upload: async (path, file) => {
-        calls.push({ kind: "upload", bucket, path, type: file.type });
-        return { data: { path }, error: null };
-      },
-      remove: async (paths) => {
-        calls.push({ kind: "remove", bucket, paths });
-        return { data: [], error: null };
-      },
-      getPublicUrl: (path) => ({
-        data: { publicUrl: `https://x.co/storage/v1/object/public/${bucket}/${path}` },
-      }),
-    }),
-  };
-  const rpc = async (name, args) => {
-    calls.push({ kind: "rpc", name, args });
-    return { data: null, error: null };
-  };
-  const auth = {
-    onAuthStateChange: (callback) => {
-      queueMicrotask(() => callback("INITIAL_SESSION", { user: { id: uid, email: "a@x.co" } }));
-      return { data: { subscription: { unsubscribe: () => {} } } };
-    },
-  };
-  return { openedFromInvalidLink: false, supabase: { auth, from, rpc, storage } };
-});
+vi.mock("../lib/supabase-client", () => import("./fake-supabase"));
 
 import App from "../App";
 import { Toaster } from "../components/ui/sonner";

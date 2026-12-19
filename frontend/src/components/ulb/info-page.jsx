@@ -30,8 +30,8 @@ const content = {
     title: "Conditions d’utilisation",
     sections: [
       [
-        "Offres de démonstration",
-        "Les annonces et organismes affichés actuellement sont fictifs. Ils ne correspondent pas à des recrutements réels.",
+        "Offres publiées",
+        "Les offres sont publiées par les recruteurs, sous leur responsabilité. Elles doivent correspondre à des recrutements réels. ULB JOB peut suspendre une offre ou une entreprise qui ne respecte pas ces conditions.",
       ],
       [
         "Ton compte",

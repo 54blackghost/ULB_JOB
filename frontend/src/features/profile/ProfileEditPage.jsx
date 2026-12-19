@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { PublicLayout } from "../../components/layout/PublicLayout";
 import { Button } from "../../components/ui/button";
 import { useAuth } from "../../context/AuthContext";
+import { errorMessage } from "../../services/errors";
 import * as api from "../../services/profile";
 import { CollectionSection, Section } from "./CollectionSection";
 import { EntityForm } from "./EntityForm";
@@ -61,7 +62,7 @@ const Editor = ({ data, userId }) => {
       await then(action(userId, { [name]: checked }));
       toast.success("Préférence enregistrée.");
     } catch (e) {
-      toast.error(api.profileError(e));
+      toast.error(errorMessage(e));
     }
   };
 

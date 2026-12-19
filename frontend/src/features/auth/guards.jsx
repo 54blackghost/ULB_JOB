@@ -2,7 +2,7 @@ import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { Button } from "../../components/ui/button";
 import { StatusPage } from "../../components/layout/StatusPage";
-import { canAccessAdmin } from "./roles";
+import { canAccessAdmin, canRecruit } from "./roles";
 
 export const PageLoader = () => (
   <div role="status" className="grid min-h-screen place-items-center text-sm text-muted-foreground">
@@ -19,7 +19,7 @@ export const RequireAuth = () => {
 };
 
 /** À placer sous RequireAuth. La base refuse de toute façon les requêtes non autorisées. */
-export const RequireAdmin = () => {
+const RequireRole = ({ allows, text }) => {
   const { role, accountError, retryAccount } = useAuth();
   if (accountError)
     return (
@@ -27,9 +27,9 @@ export const RequireAdmin = () => {
         <Button onClick={() => void retryAccount()}>Réessayer</Button>
       </StatusPage>
     );
-  if (!canAccessAdmin(role))
+  if (!allows(role))
     return (
-      <StatusPage title="Accès refusé" text="Cet espace est réservé à l’administration.">
+      <StatusPage title="Accès refusé" text={text}>
         <Button asChild>
           <Link to="/account">Mon compte</Link>
         </Button>
@@ -37,3 +37,13 @@ export const RequireAdmin = () => {
     );
   return <Outlet />;
 };
+
+export const RequireAdmin = () => (
+  <RequireRole allows={canAccessAdmin} text="Cet espace est réservé à l’administration." />
+);
+export const RequireRecruiter = () => (
+  <RequireRole
+    allows={canRecruit}
+    text="Cet espace est réservé aux recruteurs et aux entreprises. Tu peux changer ton type de compte depuis « Mon compte »."
+  />
+);

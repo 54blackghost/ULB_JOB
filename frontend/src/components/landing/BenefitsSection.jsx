@@ -5,7 +5,7 @@ const benefits = [
   { icon: Layers, title: "Des opportunités centralisées", text: "Emplois, stages, bourses et formations rassemblés dans un seul espace." },
   { icon: Zap, title: "Une recherche simple et rapide", text: "Filtre par poste, compétence ou ville et trouve l'essentiel en quelques secondes." },
   { icon: Globe2, title: "Le Cameroun et l'Afrique", text: "Une plateforme pensée pour le Cameroun, avec une vision panafricaine." },
-  { icon: MousePointerClick, title: "Un accès direct aux candidatures", text: "Chaque annonce te mène directement au lien officiel pour postuler." },
+  { icon: MousePointerClick, title: "Un accès direct aux candidatures", text: "Postule avec ton profil et ton CV, puis suis la réponse du recruteur." },
 ];
 
 export const BenefitsSection = () => {

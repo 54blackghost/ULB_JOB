@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Save, RotateCcw } from "lucide-react";
+import { Save } from "lucide-react";
 import { Button } from "../ui/button";
-import { dataService, safeExternalUrl } from "../../features/jobs/store";
+import { safeExternalUrl } from "../../features/jobs/store";
 import { fetchSettings, settingsKey, updateSettings } from "../../services/site";
 import { AdminLayout } from "./admin-layout";
-import { guarded } from "./guarded";
-import { ConfirmModal } from "./confirm-modal";
 
 const fields = [
   ["cv_builder_url", "Service externe de création de CV", "url"],
@@ -70,7 +68,6 @@ const SettingsForm = ({ initial }) => {
 
 export const AdminSettings = () => {
   const query = useQuery({ queryKey: settingsKey, queryFn: fetchSettings });
-  const [confirm, setConfirm] = useState(null);
   return (
     <AdminLayout title="Paramètres">
       {query.isPending ? (
@@ -83,27 +80,6 @@ export const AdminSettings = () => {
       ) : (
         <SettingsForm initial={query.data} />
       )}
-      <section className="border-t border-border mt-10 pt-8">
-        <h2 className="font-extrabold mb-3">Réinitialiser les offres de démonstration</h2>
-        <p className="text-sm text-muted-foreground mb-5">
-          Restaure les offres fictives d’origine dans ce navigateur. La base de données n’est pas
-          modifiée.
-        </p>
-        <Button
-          variant="destructive"
-          onClick={() =>
-            setConfirm({
-              title: "Réinitialiser les offres de démonstration ?",
-              text: "Les offres, catégories et entreprises modifiées dans ce navigateur seront perdues. Cette action ne peut pas être annulée.",
-              action: () => guarded(() => dataService.reset(), "Démonstration réinitialisée."),
-            })
-          }
-        >
-          <RotateCcw />
-          Réinitialiser
-        </Button>
-      </section>
-      <ConfirmModal confirmation={confirm} close={() => setConfirm(null)} />
     </AdminLayout>
   );
 };

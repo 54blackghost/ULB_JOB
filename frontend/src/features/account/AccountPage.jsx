@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { Bookmark, BriefcaseBusiness, LogOut, Send, ShieldCheck, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { PublicLayout } from "../../components/layout/PublicLayout";
 import { Button } from "../../components/ui/button";
 import { useAuth } from "../../context/AuthContext";
 import { fetchMyDashboard, fetchMyProfile, setMyAccountType } from "../../services/accounts";
 import { ProfileProgress } from "../profile/ProfileProgress";
-import { accountTypes, canAccessAdmin, roleLabels } from "../auth/roles";
+import { accountTypes, canAccessAdmin, canRecruit, roleLabels } from "../auth/roles";
 
 const AccountType = ({ role, userId }) => {
   const queryClient = useQueryClient();
@@ -29,7 +29,7 @@ const AccountType = ({ role, userId }) => {
       </p>
       <div className="flex flex-wrap gap-3">
         <select
-          className="field w-auto max-w-full"
+          className="field w-auto! max-w-full"
           aria-label="Type de compte"
           value={choice}
           onChange={(e) => setChoice(e.target.value)}
@@ -134,6 +134,28 @@ export const AccountPage = () => {
               Compléter mon profil
             </Link>
           </Button>
+          {role === "candidate" && (
+            <Button asChild variant="outline">
+              <Link to="/account/applications">
+                <Send />
+                Mes candidatures
+              </Link>
+            </Button>
+          )}
+          <Button asChild variant="outline">
+            <Link to="/account/saved">
+              <Bookmark />
+              Offres enregistrées
+            </Link>
+          </Button>
+          {canRecruit(role) && (
+            <Button asChild variant="outline">
+              <Link to="/recruiter">
+                <BriefcaseBusiness />
+                Espace recruteur
+              </Link>
+            </Button>
+          )}
           {canAccessAdmin(role) && (
             <Button asChild variant="outline">
               <Link to="/admin">

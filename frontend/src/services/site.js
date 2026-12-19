@@ -1,10 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase-client";
-
-const unwrap = ({ data, error }) => {
-  if (error) throw error;
-  return data;
-};
+import { unwrap } from "./errors";
 
 const defaultSettings = {
   contact_email: null,

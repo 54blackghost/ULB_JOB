@@ -2,7 +2,15 @@ import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import LandingPage from "./pages/LandingPage";
-import { PageLoader, RequireAdmin, RequireAuth } from "./features/auth/guards";
+import { PageLoader, RequireAdmin, RequireAuth, RequireRecruiter } from "./features/auth/guards";
+
+/** Charge à la demande un composant exporté par son nom. */
+const page = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const recruiter = () => import("./features/recruiter/RecruiterPages");
+const candidate = () => import("./features/applications/CandidatePages");
+const adminJobs = () => import("./components/admin/admin-jobs");
+const directory = () => import("./components/admin/directory");
+const inbox = () => import("./components/admin/admin-inbox");
 
 // Chargées à la demande : la page d'accueil reste légère.
 const HomePage = lazy(() => import("./pages/HomePage"));
@@ -21,18 +29,21 @@ const AccountPage = lazy(() => import("./features/account/AccountPage"));
 const ProfileEditPage = lazy(() => import("./features/profile/ProfileEditPage"));
 const ProfileViewPage = lazy(() => import("./features/profile/ProfileViewPage"));
 const Dashboard = lazy(() => import("./components/admin/dashboard"));
-const AdminJobs = lazy(() => import("./components/admin/admin-jobs"));
-const JobForm = lazy(() => import("./components/admin/job-form"));
-const Directory = lazy(() => import("./components/admin/directory"));
+const CompanyPage = lazy(() => import("./features/recruiter/CompanyPage"));
+const ReceivedApplications = lazy(() => import("./features/recruiter/ReceivedApplications"));
+const RecruiterHome = page(recruiter, "RecruiterHome");
+const CompanyEditor = page(recruiter, "CompanyEditor");
+const RecruiterJobForm = page(recruiter, "RecruiterJobForm");
+const MyApplications = page(candidate, "MyApplications");
+const SavedJobs = page(candidate, "SavedJobs");
+const AdminJobs = page(adminJobs, "AdminJobs");
+const AdminJobForm = page(adminJobs, "AdminJobForm");
+const AdminCategories = page(directory, "AdminCategories");
+const AdminCompanies = page(directory, "AdminCompanies");
+const AdminNewsletter = page(inbox, "AdminNewsletter");
+const AdminMessages = page(inbox, "AdminMessages");
 const AdminUsers = lazy(() => import("./components/admin/admin-users"));
 const AdminSettings = lazy(() => import("./components/admin/admin-settings"));
-const AdminNewsletter = lazy(() =>
-  import("./components/admin/admin-inbox").then((m) => ({ default: m.AdminNewsletter })),
-);
-const AdminMessages = lazy(() =>
-  import("./components/admin/admin-inbox").then((m) => ({ default: m.AdminMessages })),
-);
-
 const ScrollToTop = () => {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -50,6 +61,7 @@ function App() {
         <Route path="/homepage" element={<HomePage />} />
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/jobs/:slug" element={<JobDetailPage />} />
+        <Route path="/companies/:slug" element={<CompanyPage />} />
         <Route path="/stages" element={<Jobs category="Stage" />} />
         <Route path="/freelance" element={<Jobs category="Freelance" />} />
         <Route path="/remote" element={<Jobs remote />} />
@@ -69,14 +81,24 @@ function App() {
         <Route element={<RequireAuth />}>
           <Route path="/account" element={<AccountPage />} />
           <Route path="/account/profile" element={<ProfileEditPage />} />
+          <Route path="/account/applications" element={<MyApplications />} />
+          <Route path="/account/saved" element={<SavedJobs />} />
+          <Route path="/recruiter" element={<RequireRecruiter />}>
+            <Route index element={<RecruiterHome />} />
+            <Route path="companies/new" element={<CompanyEditor key="new" />} />
+            <Route path="companies/:id" element={<CompanyEditor key="edit" />} />
+            <Route path="jobs/new" element={<RecruiterJobForm key="new" />} />
+            <Route path="jobs/:id/edit" element={<RecruiterJobForm key="edit" />} />
+            <Route path="jobs/:id/applications" element={<ReceivedApplications />} />
+          </Route>
           <Route path="/profiles/:id" element={<ProfileViewPage />} />
           <Route path="/admin" element={<RequireAdmin />}>
             <Route index element={<Dashboard />} />
             <Route path="jobs" element={<AdminJobs />} />
-            <Route path="jobs/new" element={<JobForm key="new" />} />
-            <Route path="jobs/:id/edit" element={<JobForm key="edit" />} />
-            <Route path="categories" element={<Directory key="categories" type="categories" />} />
-            <Route path="companies" element={<Directory key="companies" type="companies" />} />
+            <Route path="jobs/new" element={<AdminJobForm key="new" />} />
+            <Route path="jobs/:id/edit" element={<AdminJobForm key="edit" />} />
+            <Route path="categories" element={<AdminCategories />} />
+            <Route path="companies" element={<AdminCompanies />} />
             <Route path="newsletter" element={<AdminNewsletter />} />
             <Route path="messages" element={<AdminMessages />} />
             <Route path="users" element={<AdminUsers />} />

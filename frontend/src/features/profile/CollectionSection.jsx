@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../../components/ui/button";
 import { ConfirmModal } from "../../components/admin/confirm-modal";
-import { profileError } from "../../services/profile";
+import { errorMessage } from "../../services/errors";
 import { EntityForm } from "./EntityForm";
 
 export const Section = ({ id, title, hint, action, children }) => (
@@ -57,7 +57,7 @@ export const CollectionSection = ({
       await onDelete(item);
       toast.success("Élément supprimé.");
     } catch (e) {
-      toast.error(profileError(e));
+      toast.error(errorMessage(e));
     }
   };
 
@@ -110,7 +110,7 @@ export const CollectionSection = ({
                   onClick={() =>
                     setConfirm({
                       title: `Supprimer « ${item[itemLabel]} » ?`,
-                      text: "Cet élément sera retiré de ton profil. Cette action est définitive.",
+                      text: "Cette action est définitive.",
                       action: () => void remove(item),
                     })
                   }

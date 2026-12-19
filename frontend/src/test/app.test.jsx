@@ -7,15 +7,15 @@ import { beforeEach, expect, test, vi } from "vitest";
 const { state, auth, rpc } = vi.hoisted(() => ({ state: {}, auth: {}, rpc: vi.fn() }));
 
 vi.mock("../lib/supabase-client", () => {
-  const result = (table) => {
+  const result = (table, single) => {
     if (table === "user_roles") return state.account;
     if (table === "profiles") return { data: { first_name: "Awa" }, error: null };
-    return { data: {}, error: null };
+    return { data: single ? {} : [], error: null, count: 0 };
   };
   const from = (table) => {
     const query = {};
-    for (const m of ["select", "eq", "insert", "update", "order", "range"]) query[m] = () => query;
-    query.single = () => Promise.resolve(result(table));
+    for (const m of ["select", "eq", "or", "insert", "update", "order", "range"]) query[m] = () => query;
+    query.single = () => Promise.resolve(result(table, true));
     query.then = (ok, ko) => Promise.resolve(result(table)).then(ok, ko);
     return query;
   };
@@ -181,24 +181,6 @@ test("le compte affiche le profil et change le type de compte", async () => {
   await waitFor(() =>
     expect(rpc).toHaveBeenCalledWith("set_my_account_type", { new_role: "company" }),
   );
-});
-
-test("un clic sur une offre ouvre son détail", async () => {
-  open("/jobs");
-  fireEvent.click(await screen.findByRole("link", { name: "UI/UX Designer" }, wait));
-  expect(await screen.findByText("Tes missions", {}, wait)).toBeInTheDocument();
-});
-
-test.each([
-  ["/stages", 2],
-  ["/freelance", 2],
-  ["/remote", 3],
-  ["/jobs?category=Bourses", 1],
-])("%s applique son filtre", async (path, count) => {
-  open(path);
-  expect(
-    await screen.findByText(new RegExp(`^${count} opportunité`), {}, wait),
-  ).toBeInTheDocument();
 });
 
 test("un conseil affiche son contenu", async () => {

@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "../../components/ui/button";
 import { safeExternalUrl } from "../jobs/store";
-import { profileError } from "../../services/profile";
+import { errorMessage } from "../../services/errors";
 
 const readValues = (fields, form) => {
   const data = new FormData(form);
@@ -12,7 +12,15 @@ const readValues = (fields, form) => {
       if (raw?.size) values[name] = raw;
       continue;
     }
+    if (type === "checkbox") {
+      values[name] = data.has(name);
+      continue;
+    }
     const text = raw.trim();
+    if (type === "list") {
+      values[name] = text.split("\n").map((line) => line.trim()).filter(Boolean);
+      continue;
+    }
     values[name] = text === "" ? null : type === "number" ? Number(text) : text;
   }
   return values;
@@ -21,6 +29,8 @@ const readValues = (fields, form) => {
 const check = (fields, values) => {
   const missing = fields.find((f) => f.required && values[f.name] === null);
   if (missing) return `Renseigne le champ « ${missing.label} ».`;
+  const short = fields.find((f) => f.minLength && (values[f.name]?.length ?? 0) < f.minLength);
+  if (short) return `« ${short.label} » doit contenir au moins ${short.minLength} caractères.`;
   const badUrl = fields.find(
     (f) => f.type === "url" && values[f.name] && !safeExternalUrl(values[f.name]),
   );
@@ -40,8 +50,15 @@ const Field = ({ field, id, value }) => {
     "aria-describedby": hint ? `${id}-hint` : undefined,
   };
   const start = value ?? initial ?? "";
+  if (type === "checkbox")
+    return (
+      <label className="flex items-center gap-2 self-center text-sm">
+        <input id={id} name={name} type="checkbox" className="size-4 accent-primary" defaultChecked={!!start} />
+        {label}
+      </label>
+    );
   return (
-    <div className={type === "textarea" ? "sm:col-span-2" : undefined}>
+    <div className={["textarea", "list"].includes(type) ? "sm:col-span-2" : undefined}>
       <label className="form-label" htmlFor={id}>
         {label}
         {rest.required && " *"}
@@ -57,6 +74,8 @@ const Field = ({ field, id, value }) => {
         </select>
       ) : type === "textarea" ? (
         <textarea {...common} rows={rows} defaultValue={start} />
+      ) : type === "list" ? (
+        <textarea {...common} rows={rows} defaultValue={start ? start.join("\n") : ""} />
       ) : type === "file" ? (
         <input {...common} type="file" />
       ) : (
@@ -71,22 +90,37 @@ const Field = ({ field, id, value }) => {
   );
 };
 
-/** Formulaire généré à partir d'une liste de champs (voir fields.js). */
-export const EntityForm = ({ id, fields, initial, onSubmit, onCancel, children }) => {
+const saveOnly = [{ value: "save", label: "Enregistrer" }];
+
+/**
+ * Formulaire généré à partir d'une liste de champs (voir fields.js).
+ * onSubmit(valeurs, action) et validate(valeurs, action) reçoivent le bouton utilisé.
+ */
+export const EntityForm = ({
+  id,
+  fields,
+  initial,
+  onSubmit,
+  onCancel,
+  validate,
+  actions = saveOnly,
+  children,
+}) => {
+  const action = useRef(actions[0].value);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function submit(event) {
     event.preventDefault();
     const values = readValues(fields, event.currentTarget);
-    const problem = check(fields, values);
+    const problem = check(fields, values) || validate?.(values, action.current) || "";
     setError(problem);
     if (problem) return;
     setBusy(true);
     try {
-      await onSubmit(values);
+      await onSubmit(values, action.current);
     } catch (e) {
-      setError(profileError(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -111,9 +145,17 @@ export const EntityForm = ({ id, fields, initial, onSubmit, onCancel, children }
         </p>
       )}
       <div className="mt-5 flex flex-wrap gap-3">
-        <Button type="submit" disabled={busy}>
-          {busy ? "Enregistrement…" : "Enregistrer"}
-        </Button>
+        {actions.map(({ value, label }, i) => (
+          <Button
+            key={value}
+            type="submit"
+            variant={i === 0 ? "default" : "secondary"}
+            disabled={busy}
+            onClick={() => (action.current = value)}
+          >
+            {busy && action.current === value ? "Enregistrement…" : label}
+          </Button>
+        ))}
         {onCancel && (
           <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
             Annuler

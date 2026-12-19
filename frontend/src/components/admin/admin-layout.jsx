@@ -16,7 +16,7 @@ import { Button } from "../../components/ui/button";
 import { useAuth } from "../../context/AuthContext";
 import { Brand } from "../../components/layout/Brand";
 
-export const AdminLayout = ({ children, title, action, demo = false }) => {
+export const AdminLayout = ({ children, title, action }) => {
   const { signOut } = useAuth();
   return (
     <div className="admin-shell">
@@ -81,12 +81,6 @@ export const AdminLayout = ({ children, title, action, demo = false }) => {
           </div>
           {action}
         </div>
-        {demo && (
-          <p className="demo-notice">
-            Offres de démonstration : les modifications de cette page restent dans ce navigateur et
-            ne sont pas encore enregistrées dans la base. Ne renseignez aucune donnée sensible.
-          </p>
-        )}
         {children}
       </main>
     </div>
