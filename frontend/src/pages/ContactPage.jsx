@@ -1,9 +1,12 @@
+import { PublicLayout } from "../components/layout/PublicLayout";
+import { ContactSection } from "../components/landing/ContactSection";
+
 export default function ContactPage() {
   return (
-    <main className="page-shell">
-      <p className="eyebrow">ULB JOB</p>
-      <h1>Contact</h1>
-      <p>Extraire la branche contact de InfoPage.</p>
-    </main>
+    <PublicLayout>
+      <div className="pt-12 lg:pt-20">
+        <ContactSection headingLevel="h1" />
+      </div>
+    </PublicLayout>
   );
 }

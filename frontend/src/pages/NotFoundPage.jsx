@@ -1,9 +1,16 @@
+import { Link } from "react-router-dom";
+import { StatusPage } from "../components/layout/StatusPage";
+import { Button } from "../components/ui/button";
+
 export default function NotFoundPage() {
   return (
-    <main className="page-shell">
-      <p className="eyebrow">ULB JOB</p>
-      <h1>Page introuvable</h1>
-      <p>Page 404.</p>
-    </main>
+    <StatusPage title="Page introuvable" text="Cette page n’existe pas ou a été déplacée.">
+      <Button asChild>
+        <Link to="/">Retour à l’accueil</Link>
+      </Button>
+      <Button asChild variant="outline">
+        <Link to="/jobs">Voir les offres</Link>
+      </Button>
+    </StatusPage>
   );
 }

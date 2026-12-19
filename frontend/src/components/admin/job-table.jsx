@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { z } from "zod";
 import { Pencil, Trash2, Eye, Archive, Star, Send, FileText, X } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { JobCard } from "../../components/jobs/JobCard";
@@ -12,7 +11,6 @@ import {
 } from "../../features/jobs/store";
 import { guarded } from "../../components/admin/guarded";
 import { ConfirmModal } from "../../components/admin/confirm-modal";
-//import { Confirmation } from "./confirm-modal";
 
 export const JobTable = ({ jobs }) => {
   const [confirm, setConfirm] = useState(null);
@@ -71,8 +69,7 @@ export const JobTable = ({ jobs }) => {
                     </Button>
                     <Button variant="ghost" size="icon" asChild title="Modifier">
                       <Link
-                        to="/admin/jobs/:id/edit"
-                        params={{ id: j.id }}
+                        to={`/admin/jobs/${j.id}/edit`}
                         aria-label={`Modifier ${j.title}`}
                       >
                         <Pencil />
@@ -165,7 +162,7 @@ export const JobTable = ({ jobs }) => {
               Statut : {statusLabels[effectiveStatus(preview)]}
             </p>
             <Button variant="outline" className="mt-5" asChild>
-              <Link to="/admin/jobs/$id/edit" params={{ id: preview.id }}>
+              <Link to={`/admin/jobs/${preview.id}/edit`}>
                 Modifier l’offre
                 <Pencil />
               </Link>

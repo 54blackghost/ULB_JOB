@@ -81,7 +81,7 @@ export function JobForm() {
         toast.success(
           status === "draft" ? "Brouillon enregistré." : "Offre publiée dans la démonstration.",
         );
-        navigate({ to: "/admin/jobs" });
+        navigate("/admin/jobs");
       } catch {
         toast.error("L’offre n’a pas pu être enregistrée.");
       }
@@ -135,7 +135,7 @@ export function JobForm() {
   );
   if (id && ready && !existing)
     return (
-      <AdminLayout title="Offre introuvable">
+      <AdminLayout demo title="Offre introuvable">
         <Button asChild>
           <Link to="/admin/jobs">Retour aux offres</Link>
         </Button>
@@ -143,6 +143,7 @@ export function JobForm() {
     );
   return (
     <AdminLayout
+      demo
       title={id ? "Modifier l’offre" : "Ajouter une offre"}
       action={
         <Button variant="outline" onClick={() => setPreview(!preview)}>
@@ -275,3 +276,5 @@ export function JobForm() {
     </AdminLayout>
   );
 }
+
+export default JobForm;

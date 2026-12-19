@@ -1,5 +1,4 @@
 import { useState } from "react";
-import {} from "lucide-react";
 import { useData, effectiveStatus, statusLabels } from "../../features/jobs/store";
 import { AdminLayout } from "../../components/admin/admin-layout";
 import { AddButton } from "../../components/admin/add-button";
@@ -17,7 +16,7 @@ export const AdminJobs = () => {
       (!cat || j.category === cat),
   );
   return (
-    <AdminLayout title="Gestion des offres" action={<AddButton />}>
+    <AdminLayout demo title="Gestion des offres" action={<AddButton />}>
       <div className="flex flex-wrap items-center gap-3 mb-6">
         <input
           className="field max-w-sm"

@@ -1,11 +1,13 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAccount } from "./session";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
+/** Un membre déjà connecté quitte les pages de connexion et d'inscription. */
 export const useAccountRedirect = () => {
   const navigate = useNavigate();
-  const { user, ready } = useAccount();
+  const { state } = useLocation();
+  const { user, ready } = useAuth();
   useEffect(() => {
-    if (ready && user) void navigate({ to: "/account", replace: true });
-  }, [user, ready, navigate]);
-}
+    if (ready && user) navigate(state?.from ?? "/account", { replace: true });
+  }, [user, ready, navigate, state]);
+};

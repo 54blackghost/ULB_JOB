@@ -1,23 +1,10 @@
-import react from "react";
-import { NavBar } from "../components/NavBar";
+import { PublicLayout } from "../components/layout/PublicLayout";
 import { HeroSection } from "../components/HeroSection";
-import { Newsletter } from '../components/layout/Newsletter';
-import { Footer } from "../components/Footer";
 
-
-
-export const HomePage = () => {
- 
- return(
-    <div>
-      <NavBar />
-      <HeroSection/>
-      <Newsletter />
-      <Footer/>
-    </div>
-  );
-}
+export const HomePage = () => (
+  <PublicLayout>
+    <HeroSection />
+  </PublicLayout>
+);
 
 export default HomePage;
-
-

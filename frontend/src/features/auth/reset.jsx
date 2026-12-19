@@ -1,7 +1,8 @@
-import { useEffect, useState  } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-//import { supabase } from "@/integrations/supabase/client";
+import { openedFromInvalidLink, supabase } from "../../lib/supabase-client";
+import { useAuth } from "../../context/AuthContext";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { AuthLayout } from "./auth-layout";
@@ -15,10 +16,9 @@ export const ResetPage = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [recovery, setRecovery] = useState(false);
-  useEffect(() => {
-    setRecovery(new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery");
-  }, []);
+  // Le lien reçu par email ouvre une session : sans session, il est invalide ou expiré.
+  const { user, ready } = useAuth();
+  const recovery = !!user && !openedFromInvalidLink;
   async function submit(event) {
     event.preventDefault();
     setError("");
@@ -29,8 +29,6 @@ export const ResetPage = () => {
     }
     setBusy(true);
     try {
-      if (!recovery)
-        throw new Error("Ce lien est invalide. Demande un nouveau lien de récupération.");
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
       setSuccess("Ton mot de passe a été mis à jour.");
@@ -70,7 +68,7 @@ export const ResetPage = () => {
               <ArrowRight />
             </Button>
           </form>
-          {!recovery && (
+          {ready && !recovery && (
             <p role="alert" className="mt-4 text-sm text-destructive">
               Lien de récupération invalide.{" "}
               <Link to="/forgot-password" className="underline">
@@ -79,9 +77,9 @@ export const ResetPage = () => {
             </p>
           )}
           <p className="mt-7 text-center text-sm text-muted-foreground">
-            Pas encore de compte ?{" "}
-            <Link className="text-secondary font-semibold" to="/signup">
-              S’inscrire
+            Tu te souviens de ton mot de passe ?{" "}
+            <Link className="text-secondary font-semibold" to="/login">
+              Se connecter
             </Link>
           </p>
         </>
@@ -89,3 +87,5 @@ export const ResetPage = () => {
     </AuthLayout>
   );
 }
+
+export default ResetPage;

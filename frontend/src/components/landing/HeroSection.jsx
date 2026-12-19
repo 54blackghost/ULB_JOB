@@ -1,6 +1,4 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { MapPin, Search } from "lucide-react";
+import hero1 from "../../assets/images/hero1.jpg";
 import Navbar from "../landing/Navbar";
 import AboutSection from '../landing/AboutSection';
 import OpportunitiesSection from "../landing/OpportunitiesSection";
@@ -12,21 +10,7 @@ import CareerAdviceSection from "./CareerAdviceSection";
 import ContactSection from "./ContactSection";
 
 
-const badges = ["Emploi", "Stage", "Freelance", "Télétravail"];
-
 export const HeroSection = () => {
-  const navigate = useNavigate();
-  const [q, setQ] = useState("");
-  const [location, setLocation] = useState("");
-
-  const onSubmit = (e) => {
-    e.preventDefault();
-    const search = {};
-    if (q.trim()) search.q = q.trim();
-    if (location.trim()) search.location = location.trim();
-    void navigate({ to: "/jobs", search });
-  };
-
   return (
     <> <Navbar />
     <section className="relative overflow-hidden">
@@ -46,7 +30,7 @@ export const HeroSection = () => {
         <div className="relative animate-fade-up [animation-delay:150ms]">
           <div className="absolute -right-10 -top-10 size-64 rounded-full bg-accent blur-2xl" aria-hidden />
           <img
-            src="./src/assets/images/hero1.jpg"
+            src={hero1}
             alt="Jeunes professionnels africains travaillant ensemble dans un bureau moderne"
             width={1792}
             height={1008}

@@ -3,12 +3,12 @@ import { ArrowRight, Briefcase, GraduationCap, Laptop, Award, BookOpen, Users } 
 import { SectionHeading } from "./SectionHeading";
 
 const cards = [
-  { icon: Briefcase, title: "Emploi", category: "emploi", text: "Des postes en CDI, CDD et contrats locaux dans tous les secteurs." },
-  { icon: GraduationCap, title: "Stage", category: "stage", text: "Des stages pour apprendre, te former et lancer ton parcours." },
-  { icon: Users, title: "Freelance", category: "freelance", text: "Des missions ponctuelles pour valoriser tes compétences." },
-  { icon: Laptop, title: "Télétravail", category: "teletravail", text: "Des opportunités à distance, ouvertes au-delà des frontières." },
-  { icon: Award, title: "Bourses", category: "bourses", text: "Des bourses d'études et programmes pour aller plus loin." },
-  { icon: BookOpen, title: "Formations", category: "formations", text: "Des formations professionnelles pour renforcer ton profil." },
+  { icon: Briefcase, title: "Emploi", text: "Des postes en CDI, CDD et contrats locaux dans tous les secteurs." },
+  { icon: GraduationCap, title: "Stage", text: "Des stages pour apprendre, te former et lancer ton parcours." },
+  { icon: Users, title: "Freelance", text: "Des missions ponctuelles pour valoriser tes compétences." },
+  { icon: Laptop, title: "Télétravail", text: "Des opportunités à distance, ouvertes au-delà des frontières." },
+  { icon: Award, title: "Bourses", text: "Des bourses d'études et programmes pour aller plus loin." },
+  { icon: BookOpen, title: "Formations", text: "Des formations professionnelles pour renforcer ton profil." },
 ];
 
 export const OpportunitiesSection = () => {
@@ -22,8 +22,8 @@ export const OpportunitiesSection = () => {
           </Link>
         </div>
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {cards.map(({ icon: Icon, title, text, category }) => (
-            <Link key={title} to="/jobs" search={{ category }} className="group rounded-3xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lift">
+          {cards.map(({ icon: Icon, title, text }) => (
+            <Link key={title} to={`/jobs?category=${encodeURIComponent(title)}`} className="group rounded-3xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lift">
               <span className="grid size-12 place-items-center rounded-2xl bg-accent text-accent-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                 <Icon className="size-6" aria-hidden />
               </span>

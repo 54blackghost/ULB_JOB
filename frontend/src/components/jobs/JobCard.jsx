@@ -36,7 +36,7 @@ export function JobCard({ job }) {
         </div>
       </div>
       <h3>
-        <Link to="/jobs/$slug" params={{ slug: job.slug }}>
+        <Link to={`/jobs/${job.slug}`}>
           {job.title}
         </Link>
       </h3>
@@ -55,7 +55,7 @@ export function JobCard({ job }) {
           <Clock3 />
           {displayDate(job.publishedAt).replace(" 2026", "")}
         </span>
-        <Link className="section-link" to="/jobs/$slug" params={{ slug: job.slug }}>
+        <Link className="section-link" to={`/jobs/${job.slug}`}>
           Voir l’offre
           <ArrowUpRight />
         </Link>

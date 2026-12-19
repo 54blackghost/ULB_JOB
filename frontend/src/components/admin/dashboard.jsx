@@ -11,7 +11,7 @@ export const Dashboard = () => {
   const counts = (status) =>
     data.jobs.filter((j) => effectiveStatus(j) === status).length;
   return (
-    <AdminLayout title="Vue d’ensemble" action={<AddButton />}>
+    <AdminLayout demo title="Vue d’ensemble" action={<AddButton />}>
       {error && <p className="text-destructive mb-5">{error}</p>}
       <div className="stat-grid">
         {[
@@ -62,10 +62,6 @@ export const Dashboard = () => {
             <p className="flex justify-between text-sm">
               <span>Entreprises et organismes fictifs</span>
               <strong>{data.companies.length}</strong>
-            </p>
-            <p className="flex justify-between text-sm">
-              <span>Inscriptions newsletter simulées</span>
-              <strong>{data.subscribers.length}</strong>
             </p>
           </div>
         </section>

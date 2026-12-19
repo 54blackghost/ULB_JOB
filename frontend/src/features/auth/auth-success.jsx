@@ -11,7 +11,7 @@ export const AuthSuccess = ({
       <CheckCircle2 className="text-secondary" />
       <p>{message}</p>
       <Button asChild variant="outline">
-        <Link to="/auth">Retour à la connexion</Link>
+        <Link to="/login">Retour à la connexion</Link>
       </Button>
       {accountLink && (
         <Button asChild>

@@ -1,8 +1,6 @@
 import { useEffect } from "react";
-import { z } from "zod";
 import { Trash2 } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import {} from "../../features/jobs/store";
 
 /** @typedef {{ title: string, text: string, action: () => void }} Confirmation */
 

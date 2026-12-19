@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-rea
 import { Button } from "../../components/ui/button";
 import { contracts, countries, filterJobs, useData } from "../../features/jobs/store";
 
-import { Filter } from "../../components/jobs/filter";
+import { Filter } from "../../components/jobs/Filter";
 import { JobCard } from "../../components/jobs/JobCard";
 import { PublicLayout } from "../../components/layout/PublicLayout";
 
@@ -215,7 +215,7 @@ export const JobPage = ({
               <Search className="mx-auto mb-4" size={32} />
               <h3 className="font-bold text-foreground mb-2">Aucune opportunité pour le moment</h3>
               <p className="text-sm">Essaie une autre compétence ou élargis tes filtres.</p>
-              <Button variant="outline" className="mt-5" onClick={() => setFilters({})}>
+              <Button variant="outline" className="mt-5" onClick={() => setFilters({ category, remote })}>
                 Effacer les filtres
               </Button>
             </div>

@@ -5,37 +5,22 @@ import { JobCard } from './jobs/JobCard';
 import { ArticleCard } from './career/ArticleCard';
 import { Button } from '../components/ui/button';
 import { BriefcaseBusiness, Globe2, SparklesIcon, Zap, MapPin, ArrowUpRight, ArrowRight, FileText } from 'lucide-react';
-import {
-  useData,
-  filterJobs,
-  isPublicJob,
-} from "../assets/data";
-import { useQuery } from "@tanstack/react-query";
+import { useData, filterJobs, isPublicJob } from "../features/jobs/store";
+import { articles } from "./career/articles";
+import { useSettings } from "../services/site";
+import hero from "../assets/images/hero.png";
 
 export const HeroSection = () => {
 
     const { data } = useData();
+    const { cv_builder_url } = useSettings();
     const jobs = filterJobs(data.jobs, {});
-    const { data: articles = [],  error } = useQuery({
-            queryKey: ["articles"],
-            queryFn: async () => {
-                const { data, error } = await supabase
-                .from("articles")
-                .select("*");
-
-                if (error) throw error;
-
-                return data;
-            },
-        });
-    
     const categoryIcons = [BriefcaseBusiness,  Globe2];
-    const categories = data?.categories ?? [];
     return (
       <><section className="hero">
           <img
               className="hero-photo object-cover"
-              src='./src/assets/images/hero.png'
+              src={hero}
               alt="Jeunes professionnels africains travaillant ensemble dans un bureau moderne" />
           <div className="hero-shade" />
           <div className="page-width hero-content">
@@ -79,7 +64,7 @@ export const HeroSection = () => {
                   {data.categories.map((c, i) => {
                       const Icon = categoryIcons [i % categoryIcons.length] || BriefcaseBusiness;
                       return (
-                          <Link key={c.id} to="/jobs" search={{ category: c.name }} className="category-card">
+                          <Link key={c.id} to={`/jobs?category=${encodeURIComponent(c.name)}`} className="category-card">
                               <div className="category-icon">
                                   <Icon size={22} />
                               </div>
@@ -108,11 +93,6 @@ export const HeroSection = () => {
                           <ArrowRight />
                       </Link>
                   </div>
-                  {error && (
-                    <p className="text-red-500">
-                        {error?.message || "Une erreur est survenue."}
-                    </p>
-                    )}
                   <div className="job-grid">
                       {jobs
                           .filter((j) => j.isFeatured)
@@ -159,7 +139,7 @@ export const HeroSection = () => {
                       <h2>Ton CV est ton premier ambassadeur.</h2>
                       <p>Prépare un CV professionnel et donne plus de force à tes candidatures.</p>
                       <Button asChild className="mt-6 h-11 text-xs">
-                          <Link to="https://cv.soft-altsoft.com/">
+                          <Link to={cv_builder_url}>
                               Créer mon CV maintenant
                               <ArrowUpRight />
                           </Link>

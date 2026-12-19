@@ -1,16 +1,19 @@
 import  { useState } from 'react'
-import { useData } from '../assets/data';
 import { Link } from 'react-router-dom';
 import { Brand } from '../components/layout/Brand';
 import { Button } from '../components/ui/button';
-import { FileText, ArrowUpRight, Menu, X } from 'lucide-react';
-import { useAccount } from "../features/auth/session";
+import { FileText, ArrowUpRight, Menu, UserRound, X } from 'lucide-react';
+import { useAuth } from "../context/AuthContext";
+import { useSettings } from "../services/site";
 
 
 export const NavBar = () => {
    const [open, setOpen] = useState(false);
-   const {user, role, ready} = useAccount();
-  const { data } = useData();
+  const { user } = useAuth();
+  const { cv_builder_url } = useSettings();
+  const account = user
+    ? { to: "/account", label: "Mon compte" }
+    : { to: "/login", label: "Connexion" };
   const nav = (
     <>
       <Link to="/" aria-label="ULB JOB — Accueil">
@@ -40,8 +43,14 @@ export const NavBar = () => {
           </nav>
           <div className="flex items-center gap-2">
            
+            <Button asChild variant="ghost" className="hidden sm:inline-flex h-10 text-xs">
+              <Link to={account.to}>
+                <UserRound />
+                {account.label}
+              </Link>
+            </Button>
             <Button asChild className="hidden sm:inline-flex h-10 text-xs">
-              <Link to="https://cv.soft-altsoft.com/" aria-label="Créer mon CV">
+              <Link to={cv_builder_url} aria-label="Créer mon CV">
                 <FileText />
                 Créer mon CV
                 <ArrowUpRight />
@@ -62,9 +71,8 @@ export const NavBar = () => {
       {open && (
         <nav className="mobile-nav" aria-label="Navigation mobile" onClick={() => setOpen(false)}>
           {nav}
-          <Link to="/pricing">Tarifs</Link>
-          <Link to="/subscription">Abonnement</Link>
-          <Link to="https://cv.soft-altsoft.com/" aria-label="Créer mon CV">
+          <Link to={account.to}>{account.label}</Link>
+          <Link to={cv_builder_url} aria-label="Créer mon CV">
             Créer mon CV
           </Link>
           

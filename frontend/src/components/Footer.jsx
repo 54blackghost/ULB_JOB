@@ -2,12 +2,12 @@ import React from 'react'
 import { Link } from 'react-router-dom';
 import { Brand } from './layout/Brand';
 import { canAccessAdmin } from "../features/auth/roles";
-import { safeExternalUrl, useData } from "../assets/data";
-import { useAccount } from "../features/auth/session";
+import { useAuth } from "../context/AuthContext";
+import { useSettings } from "../services/site";
 
 export const Footer = () => {
-  const { data } = useData();
-  const { role } = useAccount();
+  const settings = useSettings();
+  const { role } = useAuth();
   return (
    
       <footer className="site-footer">
@@ -28,34 +28,32 @@ export const Footer = () => {
                 <Link to="/stages">Stages</Link>
                 <Link to="/freelance">Freelance</Link>
                 <Link to="/career-advice">Conseils carrière</Link>
-                <Link to="/pricing">Tarifs</Link>
-                <Link to="/subscription">Abonnement</Link>
               </div>
             </div>
             <div>
               <h3>Opportunités</h3>
               <div className="grid gap-1">
                 <Link to="/remote">Télétravail</Link>
-                <Link to="/jobs" search={{ category: "Bourses" }}>
+                <Link to="/jobs?category=Bourses">
                   Bourses
                 </Link>
-                <Link to="/jobs" search={{ category: "Formations" }}>
+                <Link to="/jobs?category=Formations">
                   Formations
                 </Link>
-                <Link to="/create-cv">Créer mon CV</Link>
+                <Link to={settings.cv_builder_url}>Créer mon CV</Link>
               </div>
             </div>
             <div>
               <h3>Restons en contact</h3>
               <div className="grid gap-1">
                 <Link to="/contact">Contact</Link>
-                {safeExternalUrl(data.settings.linkedin) && (
-                  <a href={data.settings.linkedin} target="_blank" rel="noopener noreferrer">
+                {settings.linkedin_url && (
+                  <a href={settings.linkedin_url} target="_blank" rel="noopener noreferrer">
                     LinkedIn
                   </a>
                 )}
-                {safeExternalUrl(data.settings.whatsapp) && (
-                  <a href={data.settings.whatsapp} target="_blank" rel="noopener noreferrer">
+                {settings.whatsapp_url && (
+                  <a href={settings.whatsapp_url} target="_blank" rel="noopener noreferrer">
                     WhatsApp
                   </a>
                 )}

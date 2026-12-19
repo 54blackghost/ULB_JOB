@@ -16,7 +16,7 @@ import { ConfirmModal } from "../../components/admin/confirm-modal";
 export const Directory = ({ type }) => {
   const { data } = useData();
   const isCategory = type === "categories";
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState(null);
   const [name, setName] = useState("");
   const [country, setCountry] = useState("Cameroun");
   const [website, setWebsite] = useState("");
@@ -77,7 +77,7 @@ export const Directory = ({ type }) => {
     }, "Répertoire mis à jour.");
   };
   return (
-    <AdminLayout title={isCategory ? "Catégories d’opportunités" : "Entreprises et organismes"}>
+    <AdminLayout demo title={isCategory ? "Catégories d’opportunités" : "Entreprises et organismes"}>
       <p className="text-sm text-muted-foreground mb-5">
         {isCategory
           ? "Les catégories organisent les offres et les filtres publics."

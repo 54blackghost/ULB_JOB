@@ -1,5 +1,4 @@
 import { z } from "zod";
-import {} from "lucide-react";
 import { safeExternalUrl } from "../../features/jobs/store";
 
 const urlSchema = z
