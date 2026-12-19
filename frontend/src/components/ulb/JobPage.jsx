@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
 
 import { Button } from "../../components/ui/button";
-import { contracts, countries, filterJobs, useData } from "../../features/jobs/store";
+import { contracts, countries } from "../../features/jobs/store";
+import { useDebounced } from "../../hooks/use-debounced";
+import { useCategories, usePublicJobs } from "../../services/jobs";
 
-import { Filter } from "../../components/jobs/filter";
+import { Filter } from "../../components/jobs/Filter";
 import { JobCard } from "../../components/jobs/JobCard";
 import { PublicLayout } from "../../components/layout/PublicLayout";
 
@@ -14,7 +15,7 @@ export const JobPage = ({
   remote = false,
   search = {},
 }) => {
-  const { data, error, ready } = useData();
+  const categories = useCategories();
   const [filters, setFilters] = useState({
     query: search.q || "",
     country: search.country || "",
@@ -35,10 +36,11 @@ export const JobPage = ({
     setPage(1);
   }, [search.q, search.country, search.city, search.category, category, remote]);
 
-  const results = filterJobs(data.jobs, filters);
   const perPage = 6;
-  const maxPage = Math.max(1, Math.ceil(results.length / perPage));
-  const currentPage = Math.min(page, maxPage);
+  // Attend la fin de la frappe avant d'interroger la base.
+  const results = usePublicJobs(useDebounced(filters), page, perPage);
+  const { jobs = [], count = 0 } = results.data ?? {};
+  const maxPage = Math.max(1, Math.ceil(count / perPage));
   const change = (key, value) => {
     setFilters((f) => ({ ...f, [key]: value }));
     setPage(1);
@@ -111,7 +113,7 @@ export const JobPage = ({
             <Filter
               label="Catégorie"
               value={filters.category || ""}
-              options={data.categories.map((c) => c.name)}
+              options={(categories.data ?? []).map((c) => c.name)}
               onChange={(v) => change("category", v)}
               empty="Toutes les catégories"
             />
@@ -146,15 +148,11 @@ export const JobPage = ({
               Télétravail uniquement
             </label>
           </div>
-          <p className="text-[11px] text-muted-foreground mt-6 leading-relaxed">
-            Les annonces et les organismes sont fictifs. Les candidatures ne sont pas actives pour
-            les offres de démonstration.
-          </p>
         </aside>
         <section>
           <div className="flex justify-between items-center gap-3 mb-5">
             <h2 className="text-sm font-bold">
-              {results.length} opportunité{results.length > 1 ? "s" : ""}
+              {results.isSuccess && `${count} opportunité${count > 1 ? "s" : ""}`}
             </h2>
             <select
               className="field max-w-44 text-xs"
@@ -166,23 +164,23 @@ export const JobPage = ({
               <option value="relevance">Pertinence</option>
             </select>
           </div>
-          {error ? (
-            <div className="empty-state">
-              <p>{error}</p>
-              <Button variant="outline" asChild className="mt-4">
-                <Link to="/admin/settings">Ouvrir les paramètres</Link>
+          {results.isError ? (
+            <div role="alert" className="empty-state">
+              <p>Les offres n’ont pas pu être chargées.</p>
+              <Button variant="outline" className="mt-4" onClick={() => void results.refetch()}>
+                Réessayer
               </Button>
             </div>
-          ) : !ready ? (
+          ) : results.isPending ? (
             <div className="results-grid">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="h-64 rounded-md bg-muted animate-pulse" />
               ))}
             </div>
-          ) : results.length ? (
+          ) : jobs.length ? (
             <>
               <div className="results-grid">
-                {results.slice((currentPage - 1) * perPage, currentPage * perPage).map((j) => (
+                {jobs.map((j) => (
                   <JobCard key={j.id} job={j} />
                 ))}
               </div>
@@ -191,20 +189,20 @@ export const JobPage = ({
                   size="icon"
                   variant="outline"
                   aria-label="Page précédente"
-                  disabled={currentPage === 1}
-                  onClick={() => setPage(currentPage - 1)}
+                  disabled={page === 1}
+                  onClick={() => setPage(page - 1)}
                 >
                   <ChevronLeft />
                 </Button>
                 <span className="text-xs">
-                  Page {currentPage} sur {maxPage}
+                  Page {page} sur {maxPage}
                 </span>
                 <Button
                   size="icon"
                   variant="outline"
                   aria-label="Page suivante"
-                  disabled={currentPage === maxPage}
-                  onClick={() => setPage(currentPage + 1)}
+                  disabled={page === maxPage}
+                  onClick={() => setPage(page + 1)}
                 >
                   <ChevronRight />
                 </Button>
@@ -215,7 +213,10 @@ export const JobPage = ({
               <Search className="mx-auto mb-4" size={32} />
               <h3 className="font-bold text-foreground mb-2">Aucune opportunité pour le moment</h3>
               <p className="text-sm">Essaie une autre compétence ou élargis tes filtres.</p>
-              <Button variant="outline" className="mt-5" onClick={() => setFilters({})}>
+              <Button variant="outline" className="mt-5" onClick={() => {
+                  setFilters({ category, remote });
+                  setPage(1);
+                }}>
                 Effacer les filtres
               </Button>
             </div>

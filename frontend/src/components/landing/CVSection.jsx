@@ -1,9 +1,12 @@
 import { CheckCircle2, FileText } from "lucide-react";
+import cv from "../../assets/images/cv.jpg";
+import { useSettings } from "../../services/site";
 
 
 const points = ["Une mise en page claire et professionnelle", "Tes compétences mises en valeur", "Prêt à envoyer avec tes candidatures"];
 
 export const CVSection = () => {
+  const { cv_builder_url } = useSettings();
   return (
     <section className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -18,13 +21,13 @@ export const CVSection = () => {
               ))}
             </ul>
             
-              <a href='/homepage' target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-navy px-7 py-3.5 text-sm font-semibold text-navy-foreground shadow-lift transition-transform hover:-translate-y-0.5">
+              <a href={cv_builder_url} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-navy px-7 py-3.5 text-sm font-semibold text-navy-foreground shadow-lift transition-transform hover:-translate-y-0.5">
                 Créer mon CV maintenant
               </a>
            
           </div>
           <div className="relative">
-            <img src='./src/assets/images/cv.jpg' alt="Jeune professionnel relisant son CV" width={1152} height={1440} loading="lazy" className="aspect-[4/5] w-full rounded-3xl object-cover shadow-lift lg:aspect-square" />
+            <img src={cv} alt="Jeune professionnel relisant son CV" width={1152} height={1440} loading="lazy" className="aspect-[4/5] w-full rounded-3xl object-cover shadow-lift lg:aspect-square" />
             <div className="absolute -left-2 bottom-6 w-48 rounded-2xl bg-card p-4 shadow-lift sm:left-6">
               <div className="h-2 w-16 rounded bg-primary" />
               <div className="mt-3 h-2 w-full rounded bg-muted" />

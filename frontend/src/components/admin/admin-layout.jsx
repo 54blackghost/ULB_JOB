@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { toast } from "sonner";
 import {
   LayoutDashboard,
@@ -7,62 +7,63 @@ import {
   Tags,
   Building2,
   Mail,
+  MessageSquare,
   Settings,
   ArrowLeft,
   ShieldCheck as ShieldCheckIcon,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import { useAccount } from "../../features/auth/session";
-import { canManageUsers } from "../../features/auth/roles";
+import { useAuth } from "../../context/AuthContext";
 import { Brand } from "../../components/layout/Brand";
-import {} from "../../features/jobs/store";
 
 export const AdminLayout = ({ children, title, action }) => {
-  const { role, signOut } = useAccount();
+  const { signOut } = useAuth();
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <Brand />
         <nav aria-label="Administration">
-          <Link to="/admin" >
+          <NavLink to="/admin" end>
             <LayoutDashboard size={17} />
             Vue d’ensemble
-          </Link>
-          <Link to="/admin/jobs" >
+          </NavLink>
+          <NavLink to="/admin/jobs" end>
             <BriefcaseBusiness size={17} />
             Gestion des offres
-          </Link>
-          <Link to="/admin/jobs/new">
+          </NavLink>
+          <NavLink to="/admin/jobs/new" end>
             <Plus size={17} />
             Ajouter une offre
-          </Link>
-          <Link to="/admin/categories">
+          </NavLink>
+          <NavLink to="/admin/categories" end>
             <Tags size={17} />
             Catégories
-          </Link>
-          <Link to="/admin/companies">
+          </NavLink>
+          <NavLink to="/admin/companies" end>
             <Building2 size={17} />
             Entreprises et organismes
-          </Link>
-          <Link to="/admin/newsletter">
+          </NavLink>
+          <NavLink to="/admin/newsletter" end>
             <Mail size={17} />
             Newsletter
-          </Link>
-          <Link to="/admin/settings">
+          </NavLink>
+          <NavLink to="/admin/settings" end>
             <Settings size={17} />
             Paramètres
-          </Link>
-          {canManageUsers(role) && (
-            <Link to="/admin/users">
-              <ShieldCheckIcon />
-              Utilisateurs et rôles
-            </Link>
-          )}
+          </NavLink>
+          <NavLink to="/admin/messages" end>
+            <MessageSquare size={17} />
+            Messages reçus
+          </NavLink>
+          <NavLink to="/admin/users" end>
+            <ShieldCheckIcon size={17} />
+            Utilisateurs et rôles
+          </NavLink>
           <Link to="/account">Mon compte</Link>
           <Button
             variant="outline"
             className="text-foreground"
-            onClick={() => void signOut().catch((e) => toast.error(e.message))}
+            onClick={() => void signOut().catch(() => toast.error("La déconnexion a échoué. Réessaie."))}
           >
             Se déconnecter
           </Button>
@@ -80,10 +81,6 @@ export const AdminLayout = ({ children, title, action }) => {
           </div>
           {action}
         </div>
-        <p className="demo-notice">
-          Données de démonstration · accès réservé à l’administration. Les modifications restent
-          dans ce navigateur. Ne renseignez aucune donnée sensible.
-        </p>
         {children}
       </main>
     </div>

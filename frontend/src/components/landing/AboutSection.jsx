@@ -1,5 +1,6 @@
 import { Compass, DoorOpen, Rocket } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
+import about from "../../assets/images/about.jpg";
 
 const values = [
   { icon: DoorOpen, title: "Accessibilité", text: "Des opportunités claires et faciles à consulter, depuis ton téléphone ou ton ordinateur." },
@@ -12,7 +13,7 @@ export const AboutSection = () => {
     <section id="about" className="scroll-mt-20 bg-muted py-20 lg:py-28">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
         <div className="relative order-2 lg:order-1">
-          <img src='./src/assets/images/about.jpg' alt="Jeune professionnelle camerounaise dans un bureau moderne" width={1152} height={1440} loading="lazy" className="aspect-[4/5] w-full max-w-md rounded-3xl object-cover shadow-lift sm:mx-auto lg:mx-0" />
+          <img src={about} alt="Jeune professionnelle camerounaise dans un bureau moderne" width={1152} height={1440} loading="lazy" className="aspect-[4/5] w-full max-w-md rounded-3xl object-cover shadow-lift sm:mx-auto lg:mx-0" />
           <div className="absolute -bottom-6 right-0 max-w-[15rem] rounded-2xl bg-navy p-5 text-navy-foreground shadow-lift sm:right-8 lg:-right-6">
             <p className="font-display text-base font-bold leading-snug">« Le talent africain mérite les meilleures opportunités. »</p>
           </div>

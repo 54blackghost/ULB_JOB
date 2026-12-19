@@ -1,39 +1,42 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { Button } from "../../components/ui/button";
 import { GoogleMark } from "./google-mark";
+import { authError } from "./auth-error";
 import { useAuth } from "../../context/AuthContext";
 
 export const SocialSignin = () => {
+  const { signInWithGoogle } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-      const { user, signInWithGoogle, signOut } = useAuth();
+  async function start() {
+    setError("");
+    setBusy(true);
+    try {
+      await signInWithGoogle();
+    } catch (e) {
+      setError(authError(e));
+      setBusy(false);
+    }
+  }
 
-      const displayName = user?.user_metadata.user_name || user?.email;
   return (
     <>
-     {/* Desktop Auth */}
-        <div className='hidden md:flex items-center'>
-          {user ? (
-            <div className='flex items-center space-x-4'>
-              {user.user_metadata?.avatar_url && (
-                <img 
-                src={user.user_metadata.avatar_url} 
-                alt='User Avatar'
-                className='w-8 h-8 rounded-full object-cover'
-                />
-              )}
-              <span className='text-gray-300'>{displayName}</span>
-              <Button onClick={signOut} className='bg-red-500 px-3 py-1 rounded'>Sign Out</Button>
-            </div>
-
-          ): (
-              <Button onClick={signInWithGoogle} className='bg-blue-500 px-3 py-1 rounded'>
-                <GoogleMark />
-                Continuer avec Google
-              </Button>
-          )}
-          
-        </div>
-     
+      <Button
+        type="button"
+        variant="outline"
+        className="google-signin h-11 w-full"
+        disabled={busy}
+        onClick={() => void start()}
+      >
+        <GoogleMark />
+        Continuer avec Google
+      </Button>
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       <div className="my-6 flex items-center gap-4 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
         ou avec ton email
@@ -41,6 +44,6 @@ export const SocialSignin = () => {
       </div>
     </>
   );
-}
+};
 
 export default SocialSignin;

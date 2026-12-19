@@ -1,37 +1,29 @@
-import  { useState } from "react";
-
-import { Button } from "../ui/button";
+import { useState } from "react";
 import { ArrowRight, Check, Mail } from "lucide-react";
-import { toast } from "react-hot-toast";
-//import { dataService } from "../../services/dataService";
-
-
+import { toast } from "sonner";
+import { Button } from "../ui/button";
+import { subscribeNewsletter } from "../../services/site";
 
 export function Newsletter() {
   const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  function submit(e) {
+
+  async function submit(e) {
     e.preventDefault();
+    setBusy(true);
     try {
-      const normalized = email.trim().toLowerCase();
-      if (dataService.get().subscribers.some((s) => s.email === normalized)) {
-        toast.info("Cette adresse est déjà inscrite dans la démonstration.");
-        setDone(true);
-        return;
-      }
-      dataService.update((d) => ({
-        ...d,
-        subscribers: [
-          ...d.subscribers,
-          { id: crypto.randomUUID(), email: normalized, createdAt: new Date().toISOString() },
-        ],
-      }));
+      await subscribeNewsletter(email);
       setDone(true);
-      toast.success("Inscription de démonstration enregistrée. Aucun email ne sera envoyé.");
-    } catch {
-      toast.error("L’inscription locale n’a pas pu être enregistrée.");
+      toast.success("Ton inscription est enregistrée.");
+    } catch (error) {
+      console.error(error);
+      toast.error("L’inscription n’a pas pu être enregistrée. Vérifie ton adresse puis réessaie.");
+    } finally {
+      setBusy(false);
     }
   }
+
   return (
     <section className="newsletter">
       <div className="page-width newsletter-inner">
@@ -40,10 +32,7 @@ export function Newsletter() {
             <Mail className="text-secondary" size={24} />
             <h2>La bonne opportunité, au bon moment.</h2>
           </div>
-          <p>
-            Les nouvelles opportunités dans ta boîte mail. Inscription simulée pour cette
-            démonstration.
-          </p>
+          <p>Laisse ton adresse pour être informé des nouvelles opportunités.</p>
         </div>
         <form onSubmit={submit}>
           <input
@@ -58,18 +47,9 @@ export function Newsletter() {
               setDone(false);
             }}
           />
-          <Button type="submit" className="h-11">
-            {done ? (
-              <>
-                <Check />
-                Inscrit
-              </>
-            ) : (
-              <>
-                M’inscrire
-                <ArrowRight />
-              </>
-            )}
+          <Button type="submit" className="h-11" disabled={busy || done}>
+            {done ? "Inscrit" : "M’inscrire"}
+            {done ? <Check /> : <ArrowRight />}
           </Button>
         </form>
       </div>

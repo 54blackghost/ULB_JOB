@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Brand } from "../layout/Brand";
+import { useAuth } from "../../context/AuthContext";
 
 
 const items = [
@@ -12,26 +13,25 @@ const items = [
 
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
   const linkCls = "text-sm font-medium text-muted-foreground transition-colors hover:text-navy";
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8" aria-label="Navigation principale">
-        <Link to="/" aria-label="ULB JOB, accueil" onClick={() => setOpen(false)}>
-          <Brand />
-        </Link>
+        <Brand />
         <ul className="hidden items-center gap-7 lg:flex">
           {items.map((i) => (
             <li key={i.label}>
-              <Link to={i.to} {...(i.hash ? { hash: i.hash } : {})} className={linkCls}>
+              <Link to={i.to}  className={linkCls}>
                 {i.label}
               </Link>
             </li>
           ))}
         </ul>
         <div className="hidden items-center gap-3 lg:flex">
-          <Link to="/login" className="rounded-full px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-muted">
-            Connexion
+          <Link to={user ? "/account" : "/login"} className="rounded-full px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-muted">
+            {user ? "Mon compte" : "Connexion"}
           </Link>
           <Link to="/homepage" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-soft transition-transform hover:-translate-y-0.5">
             Découvrir les offres
@@ -54,7 +54,7 @@ export const Navbar = () => {
               <li key={i.label}>
                 <Link
                   to={i.to}
-                  {...(i.hash ? { hash: i.hash } : {})}
+                  
                   onClick={() => setOpen(false)}
                   className="block rounded-xl px-3 py-3 text-base font-medium text-navy hover:bg-muted"
                 >
@@ -64,8 +64,8 @@ export const Navbar = () => {
             ))}
           </ul>
           <div className="mt-4 grid gap-3">
-            <Link to="/login" onClick={() => setOpen(false)} className="rounded-full border border-border py-3 text-center font-semibold text-navy">
-              Connexion
+            <Link to={user ? "/account" : "/login"} onClick={() => setOpen(false)} className="rounded-full border border-border py-3 text-center font-semibold text-navy">
+              {user ? "Mon compte" : "Connexion"}
             </Link>
             <Link to="/jobs" onClick={() => setOpen(false)} className="rounded-full bg-primary py-3 text-center font-semibold text-primary-foreground">
               Découvrir les offres

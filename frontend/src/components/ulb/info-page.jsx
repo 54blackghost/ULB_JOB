@@ -1,86 +1,66 @@
-import { Mail } from "lucide-react";
+import { PublicLayout } from "../layout/PublicLayout";
 
-import { Button } from "@/components/ui/button";
-import { useData } from "@/features/jobs/store";
+const content = {
+  privacy: {
+    title: "Politique de confidentialité",
+    sections: [
+      [
+        "Ton compte et tes données",
+        "Ton compte et les informations que tu renseignes sont enregistrés chez notre hébergeur de données, Supabase. Les emails de confirmation et de récupération servent à sécuriser ton accès.",
+      ],
+      [
+        "Qui voit ton profil",
+        "Ton profil est masqué par défaut. Ton téléphone, ton email et ton CV ne sont accessibles qu’à toi, à l’administration et aux recruteurs auprès desquels tu postules.",
+      ],
+      [
+        "Newsletter et messages",
+        "L’adresse laissée pour la newsletter et les messages envoyés par le formulaire de contact sont lus uniquement par l’administration d’ULB JOB.",
+      ],
+      [
+        "Supprimer tes données",
+        "Tu peux demander la suppression de ton compte et de tes données depuis la page de contact.",
+      ],
+      [
+        "Services externes",
+        "La connexion avec Google, la création de CV et certaines candidatures passent par des services indépendants, qui ont leurs propres règles de confidentialité.",
+      ],
+    ],
+  },
+  terms: {
+    title: "Conditions d’utilisation",
+    sections: [
+      [
+        "Offres publiées",
+        "Les offres sont publiées par les recruteurs, sous leur responsabilité. Elles doivent correspondre à des recrutements réels. ULB JOB peut suspendre une offre ou une entreprise qui ne respecte pas ces conditions.",
+      ],
+      [
+        "Ton compte",
+        "Tu es responsable des informations que tu publies et de la confidentialité de ton mot de passe. Un compte utilisé de façon abusive peut être suspendu.",
+      ],
+      [
+        "Candidatures",
+        "ULB JOB met en relation candidats et recruteurs. La plateforme ne garantit ni entretien ni embauche.",
+      ],
+    ],
+  },
+};
 
-import { PublicLayout } from "./public-layout";
-
-export function InfoPage({ type }: { type: "privacy" | "terms" | "contact" }) {
-  const { data } = useData();
-  const titles = {
-    privacy: "Politique de confidentialité",
-    terms: "Conditions d’utilisation",
-    contact: "Contacte ULB JOB",
-  };
-
+export function InfoPage({ type }) {
+  const { title, sections } = content[type];
   return (
     <PublicLayout>
       <section className="page-title">
         <div className="page-width">
-          <h1>{titles[type]}</h1>
+          <h1>{title}</h1>
         </div>
       </section>
       <article className="page-width section prose-job max-w-3xl">
-        {type === "privacy" ? (
-          <>
-            <h2>Ton compte et tes données</h2>
-            <p>
-              Les comptes et leurs rôles sont conservés avec Lovable Cloud. Les emails de
-              confirmation et de récupération permettent de sécuriser l’accès à ton compte. Les
-              annonces de démonstration, les paramètres et la newsletter simulée restent dans ton
-              navigateur ; la newsletter n’envoie aucun email.
-            </p>
-            <h2>Effacer les données</h2>
-            <p>
-              Tu peux supprimer ces données dans les paramètres de l’administration ou en effaçant
-              les données du site dans ton navigateur.
-            </p>
-            <h2>Services externes</h2>
-            <p>
-              Les liens de candidature et de création de CV mènent vers des services indépendants,
-              qui disposent de leurs propres règles de confidentialité.
-            </p>
-          </>
-        ) : type === "terms" ? (
-          <>
-            <h2>Utilisation de la démonstration</h2>
-            <p>
-              ULB JOB présente une interface de découverte d’opportunités professionnelles. Les
-              annonces initiales et les organismes sont fictifs, et ne doivent pas être interprétés
-              comme des offres de recrutement réelles.
-            </p>
-            <h2>Publication et candidatures</h2>
-            <p>
-              Les offres sont éditorialisées par l’administrateur. Aucun compte recruteur n’est
-              proposé. Les candidatures actives se font uniquement sur le site externe renseigné
-              dans une annonce publiée et non expirée.
-            </p>
-            <h2>Administration locale</h2>
-            <p>
-              L’administration est réservée aux administrateurs et super-administrateurs. Seuls les
-              super-administrateurs peuvent attribuer les rôles. Les annonces et paramètres restent
-              des données locales de démonstration et ne doivent pas contenir de données sensibles.
-              Aucun paiement n’est actuellement prélevé.
-            </p>
-          </>
-        ) : (
-          <>
-            <h2>Une question ou une suggestion ?</h2>
-            <p>Le talent africain mérite les meilleures opportunités.</p>
-            {data.settings.contactEmail ? (
-              <Button asChild className="mt-6">
-                <a href={`mailto:${data.settings.contactEmail}`}>
-                  <Mail />
-                  {data.settings.contactEmail}
-                </a>
-              </Button>
-            ) : (
-              <p className="mt-5 text-muted-foreground">
-                Les coordonnées de contact ne sont pas encore renseignées.
-              </p>
-            )}
-          </>
-        )}
+        {sections.map(([heading, text]) => (
+          <div key={heading}>
+            <h2>{heading}</h2>
+            <p>{text}</p>
+          </div>
+        ))}
       </article>
     </PublicLayout>
   );

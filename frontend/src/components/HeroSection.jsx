@@ -5,37 +5,24 @@ import { JobCard } from './jobs/JobCard';
 import { ArticleCard } from './career/ArticleCard';
 import { Button } from '../components/ui/button';
 import { BriefcaseBusiness, Globe2, SparklesIcon, Zap, MapPin, ArrowUpRight, ArrowRight, FileText } from 'lucide-react';
-import {
-  useData,
-  filterJobs,
-  isPublicJob,
-} from "../assets/data";
-import { useQuery } from "@tanstack/react-query";
+import { useCategories, usePublicJobs } from "../services/jobs";
+import { articles } from "./career/articles";
+import { QueryState } from "./layout/Workspace";
+import { useSettings } from "../services/site";
+import hero from "../assets/images/hero.png";
 
 export const HeroSection = () => {
 
-    const { data } = useData();
-    const jobs = filterJobs(data.jobs, {});
-    const { data: articles = [],  error } = useQuery({
-            queryKey: ["articles"],
-            queryFn: async () => {
-                const { data, error } = await supabase
-                .from("articles")
-                .select("*");
-
-                if (error) throw error;
-
-                return data;
-            },
-        });
-    
+    const { cv_builder_url } = useSettings();
+    const categories = useCategories();
+    const featured = usePublicJobs({ featured: true }, 1, 3);
+    const latest = usePublicJobs({}, 1, 6);
     const categoryIcons = [BriefcaseBusiness,  Globe2];
-    const categories = data?.categories ?? [];
     return (
       <><section className="hero">
           <img
               className="hero-photo object-cover"
-              src='./src/assets/images/hero.png'
+              src={hero}
               alt="Jeunes professionnels africains travaillant ensemble dans un bureau moderne" />
           <div className="hero-shade" />
           <div className="page-width hero-content">
@@ -76,23 +63,22 @@ export const HeroSection = () => {
                   </span>
               </div>
               <div className="category-grid">
-                  {data.categories.map((c, i) => {
+                  {categories.data?.map((c, i) => {
                       const Icon = categoryIcons [i % categoryIcons.length] || BriefcaseBusiness;
                       return (
-                          <Link key={c.id} to="/jobs" search={{ category: c.name }} className="category-card">
+                          <Link key={c.id} to={`/jobs?category=${encodeURIComponent(c.name)}`} className="category-card">
                               <div className="category-icon">
                                   <Icon size={22} />
                               </div>
                               <h3>{c.name}</h3>
                               <p>
-                                  {data.jobs.filter((j) => isPublicJob(j) && j.category === c.name).length}{" "}
-                                  opportunités démo
+                                  {c.count} opportunité{c.count > 1 ? "s" : ""}
                               </p>
                           </Link>
                       );
                   })}
               </div>
-          </section><section className="section bg-muted">
+          </section>{featured.data?.jobs.length > 0 && <section className="section bg-muted">
               <div className="page-width">
                   <div className="section-heading">
                       <div>
@@ -108,39 +94,36 @@ export const HeroSection = () => {
                           <ArrowRight />
                       </Link>
                   </div>
-                  {error && (
-                    <p className="text-red-500">
-                        {error?.message || "Une erreur est survenue."}
-                    </p>
-                    )}
                   <div className="job-grid">
-                      {jobs
-                          .filter((j) => j.isFeatured)
-                          .slice(0, 3)
-                          .map((job) => (
-                              <JobCard key={job.id} job={job} />
-                          ))}
+                      {featured.data.jobs.map((job) => (
+                          <JobCard key={job.id} job={job} />
+                      ))}
                   </div>
               </div>
-          </section><section className="section page-width">
+          </section>}<section className="section page-width">
               <div className="section-heading">
                   <div>
                       <h2>Les dernières opportunités</h2>
-                      <p>Des annonces de démonstration pour découvrir ULB JOB.</p>
+                      <p>Les offres publiées le plus récemment.</p>
                   </div>
                   <Link to="/jobs" className="section-link">
                       Tout explorer
                       <ArrowRight />
                   </Link>
               </div>
-              <div className="job-grid">
-                  {jobs
-                      .filter((j) => !j.isFeatured)
-                      .slice(0, 6)
-                      .map((job) => (
-                          <JobCard key={job.id} job={job} />
-                      ))}
-              </div>
+              <QueryState query={latest}>
+                  {({ jobs }) =>
+                      jobs.length ? (
+                          <div className="job-grid">
+                              {jobs.map((job) => (
+                                  <JobCard key={job.id} job={job} />
+                              ))}
+                          </div>
+                      ) : (
+                          <p className="empty-state">Les premières offres arrivent bientôt.</p>
+                      )
+                  }
+              </QueryState>
               <div className="text-center mt-8">
                   <Button variant="outline" asChild className="h-11">
                       <Link to="/jobs">
@@ -159,7 +142,7 @@ export const HeroSection = () => {
                       <h2>Ton CV est ton premier ambassadeur.</h2>
                       <p>Prépare un CV professionnel et donne plus de force à tes candidatures.</p>
                       <Button asChild className="mt-6 h-11 text-xs">
-                          <Link to="https://cv.soft-altsoft.com/">
+                          <Link to={cv_builder_url}>
                               Créer mon CV maintenant
                               <ArrowUpRight />
                           </Link>
@@ -208,7 +191,7 @@ export const HeroSection = () => {
                       [
                           ArrowUpRight,
                           "Un accès direct aux candidatures",
-                          "Consulte l’annonce et rejoins directement le site de candidature.",
+                          "Postule avec ton profil et ton CV, puis suis la réponse du recruteur.",
                       ],
                   ].map(([Icon, title, text]) => {
                       return (

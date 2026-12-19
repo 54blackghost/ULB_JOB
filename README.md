@@ -71,12 +71,12 @@ Notre ambition est de rendre visibles les opportunités dans les différents pay
 1. Visite la plateforme ULB JOB.
 2. Recherche une opportunité selon ton profil ou tes objectifs.
 3. Consulte les informations et les exigences de l'annonce.
-4. Clique sur le bouton de candidature.
-5. Finalise ta candidature sur la plateforme externe indiquée dans l'annonce.
+4. Connecte-toi avec un compte candidat et clique sur le bouton de candidature.
+5. Envoie ta candidature avec ton CV, puis suis la réponse depuis ton compte. Certaines offres renvoient vers le site du recruteur.
 
-**Important :** les annonces sont publiées et administrées par l'équipe ULB JOB. Les candidatures sont effectuées directement auprès des entreprises ou organismes concernés via leurs liens de candidature.
+**Important :** les annonces sont publiées par les recruteurs et modérées par l'équipe ULB JOB.
 
-ULB JOB ne propose pas encore d'espace recruteur permettant aux entreprises de publier elles-mêmes leurs annonces.
+Les recruteurs et les entreprises disposent d'un espace dédié pour créer la page de leur entreprise, publier leurs offres et suivre les candidatures reçues.
 
 ## 🛠️ Technologies
 
