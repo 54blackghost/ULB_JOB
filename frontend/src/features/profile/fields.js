@@ -1,4 +1,4 @@
-import { countries } from "../jobs/store";
+import { countries, sectors } from "../jobs/store";
 import { fileRules } from "../../services/files";
 
 export const availabilityLabels = {
@@ -33,7 +33,13 @@ export const profileFields = [
     maxLength: 160,
     placeholder: "Ex. : Développeuse web",
   },
-  { name: "sector", label: "Domaine d’activité", maxLength: 120 },
+  {
+    name: "sector",
+    label: "Domaine d’activité",
+    options: same(sectors),
+    empty: "Non précisé",
+    hint: "Sert à choisir tes alertes d’offres.",
+  },
   {
     name: "experience_level",
     label: "Niveau d’expérience",

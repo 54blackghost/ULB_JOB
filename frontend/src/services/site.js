@@ -6,7 +6,6 @@ const defaultSettings = {
   contact_email: null,
   whatsapp_url: null,
   linkedin_url: null,
-  cv_builder_url: "https://cv.soft-altsoft.com/",
 };
 
 export const settingsKey = ["public", "settings"];
@@ -15,7 +14,7 @@ export const fetchSettings = async () =>
   unwrap(
     await supabase
       .from("site_settings")
-      .select("contact_email, whatsapp_url, linkedin_url, cv_builder_url")
+      .select("contact_email, whatsapp_url, linkedin_url")
       .single(),
   );
 
@@ -24,6 +23,18 @@ export const useSettings = () => {
   const query = useQuery({ queryKey: settingsKey, queryFn: fetchSettings, staleTime: 5 * 60_000 });
   return { ...defaultSettings, ...query.data };
 };
+
+export const thresholdKey = ["public", "premium-threshold"];
+
+/** Salaire mensuel, en FCFA, à partir duquel une offre devient Premium. */
+export const usePremiumThreshold = () =>
+  useQuery({
+    queryKey: thresholdKey,
+    staleTime: 5 * 60_000,
+    queryFn: async () =>
+      unwrap(await supabase.from("site_settings").select("premium_salary_min").single())
+        .premium_salary_min,
+  });
 
 export const updateSettings = async (settings) => {
   const rows = unwrap(

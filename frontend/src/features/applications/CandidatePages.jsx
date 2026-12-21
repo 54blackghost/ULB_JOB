@@ -154,7 +154,7 @@ export const SavedJobs = () => {
                   {job ? (
                     <JobCard job={job} />
                   ) : (
-                    <p className="job-card text-sm">Cette offre n’est plus disponible.</p>
+                    <p className="job-card text-sm">Cette offre n’est plus visible : elle est fermée ou réservée aux abonnés Pro.</p>
                   )}
                   <Button variant="ghost" size="sm" className="mt-2" onClick={() => void remove(jobId)}>
                     Retirer des favoris

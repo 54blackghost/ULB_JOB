@@ -46,3 +46,35 @@ export const changeLogo = (company, file) =>
   replaceImage("company-logos", company.id, file, company.logo_url, (url) =>
     saveCompany({ logo_url: url }, company),
   );
+
+// ---------------------------------------------------------------- équipe (supabase/02_equipe_entreprise.sql)
+
+export const memberLabels = { recruiter: "Recruteur", manager: "Gestionnaire", owner: "Propriétaire" };
+
+export const fetchTeam = async (companyId) =>
+  unwrap(await supabase.rpc("get_company_team", { target_company: companyId }));
+
+export const addTeamMember = async (companyId, email, role) =>
+  unwrap(
+    await supabase.rpc("add_company_member", {
+      target_company: companyId,
+      member_email: email,
+      member_role: role,
+    }),
+  );
+
+export const setMemberRole = async (companyId, userId, role) =>
+  unwrap(
+    await supabase
+      .from("company_members")
+      .update({ role })
+      .eq("company_id", companyId)
+      .eq("user_id", userId)
+      .select("user_id")
+      .single(),
+  );
+
+export const removeTeamMember = async (companyId, userId) =>
+  unwrap(
+    await supabase.from("company_members").delete().eq("company_id", companyId).eq("user_id", userId),
+  );

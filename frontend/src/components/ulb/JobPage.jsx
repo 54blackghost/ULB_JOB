@@ -7,6 +7,7 @@ import { useDebounced } from "../../hooks/use-debounced";
 import { useCategories, usePublicJobs } from "../../services/jobs";
 
 import { Filter } from "../../components/jobs/Filter";
+import { LockedJobs } from "../../features/billing/LockedJobs";
 import { JobCard } from "../../components/jobs/JobCard";
 import { PublicLayout } from "../../components/layout/PublicLayout";
 
@@ -38,7 +39,8 @@ export const JobPage = ({
 
   const perPage = 6;
   // Attend la fin de la frappe avant d'interroger la base.
-  const results = usePublicJobs(useDebounced(filters), page, perPage);
+  const applied = useDebounced(filters);
+  const results = usePublicJobs(applied, page, perPage);
   const { jobs = [], count = 0 } = results.data ?? {};
   const maxPage = Math.max(1, Math.ceil(count / perPage));
   const change = (key, value) => {
@@ -221,6 +223,7 @@ export const JobPage = ({
               </Button>
             </div>
           )}
+          <LockedJobs filters={applied} />
         </section>
       </div>
     </PublicLayout>

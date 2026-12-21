@@ -7,6 +7,7 @@ import { Button } from "../../components/ui/button";
 import { useAuth } from "../../context/AuthContext";
 import { fetchFullProfile, recordProfileView } from "../../services/profile";
 import { canAccessAdmin } from "../auth/roles";
+import { ReportButton } from "../reports/ReportButton";
 import { Avatar, CvButton } from "./files";
 import { availabilityLabels, displayName } from "./fields";
 import {
@@ -123,6 +124,7 @@ const ProfileContent = ({ data, own, canOpenCv }) => {
         <List title="Formations et diplômes" items={data.education} Item={EducationItem} />
         <List title="Portfolio" items={data.portfolios} Item={PortfolioItem} />
         <List title="Langues" items={data.languages} itemKey="language" Item={LanguageItem} grid />
+        {!own && <ReportButton type="profile" id={profile.id} />}
       </div>
     </>
   );

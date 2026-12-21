@@ -4,11 +4,19 @@ import { toast } from "sonner";
 import { Save } from "lucide-react";
 import { Button } from "../ui/button";
 import { safeExternalUrl } from "../../features/jobs/store";
-import { fetchSettings, settingsKey, updateSettings } from "../../services/site";
+import { EntityForm } from "../../features/profile/EntityForm";
+import { productsKey, updatePrice, useProducts } from "../../services/billing";
+import {
+  fetchSettings,
+  settingsKey,
+  thresholdKey,
+  updateSettings,
+  usePremiumThreshold,
+} from "../../services/site";
+import { QueryState } from "../layout/Workspace";
 import { AdminLayout } from "./admin-layout";
 
 const fields = [
-  ["cv_builder_url", "Service externe de création de CV", "url"],
   ["contact_email", "Email de contact", "email"],
   ["whatsapp_url", "Lien WhatsApp", "url"],
   ["linkedin_url", "Lien LinkedIn", "url"],
@@ -66,6 +74,65 @@ const SettingsForm = ({ initial }) => {
   );
 };
 
+const amount = (name, label, hint) => ({
+  name,
+  label,
+  hint,
+  type: "number",
+  required: true,
+  min: 100,
+  max: 10_000_000,
+  step: 1,
+});
+const priceFields = [
+  amount("cv", "Création d’un CV (FCFA)"),
+  amount("starter", "Starter, par mois (FCFA)"),
+  amount("pro", "Pro, par mois (FCFA)"),
+  amount(
+    "threshold",
+    "Seuil des offres Premium (FCFA)",
+    "Salaire mensuel à partir duquel une offre devient Premium. Les offres existantes sont reclassées. Seuls les salaires en XAF, XOF et EUR sont comparés.",
+  ),
+];
+
+const PricesForm = () => {
+  const queryClient = useQueryClient();
+  const products = useProducts();
+  const threshold = usePremiumThreshold();
+  return (
+    <section className="mt-12 max-w-2xl border-t border-border pt-8">
+      <h2 className="mb-6 font-extrabold">Tarifs et offres Premium</h2>
+      <QueryState query={products}>
+        {(list) => (
+          <QueryState query={threshold}>
+            {(minimum) => (
+              <EntityForm
+                id="prices"
+                fields={priceFields}
+                initial={{
+                  threshold: minimum,
+                  ...Object.fromEntries(Object.values(list).map((p) => [p.id, p.amount])),
+                }}
+                onSubmit={async ({ threshold: next, ...prices }) => {
+                  for (const [id, value] of Object.entries(prices))
+                    if (value !== list[id].amount) await updatePrice(id, value);
+                  if (next !== minimum) await updateSettings({ premium_salary_min: next });
+                  await Promise.all(
+                    [productsKey, thresholdKey, ["jobs"]].map((queryKey) =>
+                      queryClient.invalidateQueries({ queryKey }),
+                    ),
+                  );
+                  toast.success("Tarifs enregistrés.");
+                }}
+              />
+            )}
+          </QueryState>
+        )}
+      </QueryState>
+    </section>
+  );
+};
+
 export const AdminSettings = () => {
   const query = useQuery({ queryKey: settingsKey, queryFn: fetchSettings });
   return (
@@ -78,7 +145,10 @@ export const AdminSettings = () => {
           <Button onClick={() => void query.refetch()}>Réessayer</Button>
         </div>
       ) : (
-        <SettingsForm initial={query.data} />
+        <>
+          <SettingsForm initial={query.data} />
+          <PricesForm />
+        </>
       )}
     </AdminLayout>
   );

@@ -14,12 +14,14 @@ vi.mock("../lib/supabase-client", () => {
   };
   const from = (table) => {
     const query = {};
-    for (const m of ["select", "eq", "or", "insert", "update", "order", "range"]) query[m] = () => query;
+    for (const m of ["select", "eq", "or", "insert", "update", "order", "range", "is", "limit"]) query[m] = () => query;
     query.single = () => Promise.resolve(result(table, true));
     query.then = (ok, ko) => Promise.resolve(result(table)).then(ok, ko);
     return query;
   };
-  return { openedFromInvalidLink: false, supabase: { auth, rpc, from } };
+  const channel = () => ({ on: () => ({ subscribe: () => ({}) }) });
+  const removeChannel = () => {};
+  return { openedFromInvalidLink: false, supabase: { auth, rpc, from, channel, removeChannel } };
 });
 
 import App from "../App";
@@ -60,7 +62,11 @@ beforeEach(() => {
   rpc.mockReset();
   rpc.mockImplementation((name) =>
     Promise.resolve({
-      data: name === "get_my_dashboard" ? { completion: 45, skills_count: 3 } : null,
+      data:
+        {
+          get_my_dashboard: { completion: 45, skills_count: 3 },
+          get_my_billing: { plan: "free", ends_at: null, cv_credits: 0 },
+        }[name] ?? null,
       error: null,
     }),
   );

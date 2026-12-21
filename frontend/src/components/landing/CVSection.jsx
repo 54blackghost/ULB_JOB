@@ -1,12 +1,11 @@
 import { CheckCircle2, FileText } from "lucide-react";
 import cv from "../../assets/images/cv.jpg";
-import { useSettings } from "../../services/site";
+import { Link } from "react-router-dom";
 
 
 const points = ["Une mise en page claire et professionnelle", "Tes compétences mises en valeur", "Prêt à envoyer avec tes candidatures"];
 
 export const CVSection = () => {
-  const { cv_builder_url } = useSettings();
   return (
     <section className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -21,9 +20,9 @@ export const CVSection = () => {
               ))}
             </ul>
             
-              <a href={cv_builder_url} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-navy px-7 py-3.5 text-sm font-semibold text-navy-foreground shadow-lift transition-transform hover:-translate-y-0.5">
+              <Link to="/account/cv" className="mt-8 inline-flex rounded-full bg-navy px-7 py-3.5 text-sm font-semibold text-navy-foreground shadow-lift transition-transform hover:-translate-y-0.5">
                 Créer mon CV maintenant
-              </a>
+              </Link>
            
           </div>
           <div className="relative">

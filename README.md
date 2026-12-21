@@ -49,7 +49,7 @@ Explore des possibilités de travail à distance et des opportunités accessible
 Découvre des possibilités pour poursuivre ton apprentissage et renforcer tes compétences.
 
 ### 6. Création de CV
-Accède à un outil externe de création de CV pour préparer une candidature professionnelle.
+Crée un CV à partir de ton profil, télécharge-le en PDF et joins-le à tes candidatures. La création est payante, et incluse dans la formule Pro.
 
 ## 🌍 Notre ambition : le Cameroun et toute l'Afrique
 

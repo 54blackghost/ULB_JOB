@@ -10,15 +10,16 @@ const PAGE_SIZE = 20;
 const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", { dateStyle: "medium" });
 
 /** Liste paginée avec ses états : chargement, erreur, vide. */
-const PagedList = ({ title, name, fetchPage, empty, children }) => {
+export const PagedList = ({ title, name, fetchPage, empty, toolbar, children }) => {
   const [page, setPage] = useState(1);
   const query = useQuery({
-    queryKey: [name, page],
+    queryKey: [name, page].flat(),
     queryFn: () => fetchPage((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     placeholderData: keepPreviousData,
   });
   return (
     <AdminLayout title={title}>
+      {toolbar}
       {query.isPending ? (
         <p role="status">Chargement…</p>
       ) : query.isError ? (

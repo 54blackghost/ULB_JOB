@@ -66,6 +66,8 @@ const Field = ({ field, id, value }) => {
       {options ? (
         <select {...common} defaultValue={start}>
           {empty && <option value="">{empty}</option>}
+          {/* Ancienne valeur absente de la liste : conservée plutôt que perdue. */}
+          {start && !(start in options) && <option value={start}>{start}</option>}
           {Object.entries(options).map(([key, text]) => (
             <option key={key} value={key}>
               {text}
