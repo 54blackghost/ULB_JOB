@@ -7,7 +7,9 @@ import { PublicLayout } from "../../components/layout/PublicLayout";
 import { Button } from "../../components/ui/button";
 import { useAuth } from "../../context/AuthContext";
 import { fetchMyDashboard, fetchMyProfile, setMyAccountType } from "../../services/accounts";
+import { PlanPanel } from "../billing/PlanPanel";
 import { ProfileProgress } from "../profile/ProfileProgress";
+import { CandidateOverview } from "./CandidateOverview";
 import { accountTypes, canAccessAdmin, canRecruit, roleLabels } from "../auth/roles";
 
 const AccountType = ({ role, userId }) => {
@@ -70,13 +72,21 @@ const Overview = ({ userId }) => {
       <ProfileProgress dashboard={d} />
       <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          ["Compétences", d.skills_count],
-          ["Candidatures", d.applications_count],
+          ["Compétences", d.skills_count, "/account/profile#competences"],
+          ["Candidatures", d.applications_count, "/account/applications"],
           ["Vues du profil", d.views_count],
-          ["Offres sauvegardées", d.saved_jobs_count],
-        ].map(([label, count]) => (
+          ["Offres sauvegardées", d.saved_jobs_count, "/account/saved"],
+        ].map(([label, count, to]) => (
           <div className="stat-card" key={label}>
-            <p>{label}</p>
+            <p>
+              {to ? (
+                <Link className="underline" to={to}>
+                  {label}
+                </Link>
+              ) : (
+                label
+              )}
+            </p>
             <strong>{count}</strong>
           </div>
         ))}
@@ -124,6 +134,12 @@ export const AccountPage = () => {
           </div>
         )}
         <Overview userId={user.id} />
+        {role === "candidate" && (
+          <>
+            <PlanPanel userId={user.id} />
+            <CandidateOverview userId={user.id} />
+          </>
+        )}
         {accountTypes.some((t) => t.value === role) && (
           <AccountType key={role} role={role} userId={user.id} />
         )}

@@ -19,6 +19,7 @@ export function JobCard({ job }) {
           ) : recent ? (
             <span className="tag tag-new">Nouveau</span>
           ) : null}
+          {job.isPremium && <span className="tag tag-featured">Premium</span>}
           {job.isUrgent && <span className="tag text-destructive">Urgent</span>}
           {job.isFeatured && (
             <span className="tag tag-featured">

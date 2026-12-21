@@ -8,12 +8,11 @@ import { BriefcaseBusiness, Globe2, SparklesIcon, Zap, MapPin, ArrowUpRight, Arr
 import { useCategories, usePublicJobs } from "../services/jobs";
 import { articles } from "./career/articles";
 import { QueryState } from "./layout/Workspace";
-import { useSettings } from "../services/site";
+import { LockedJobs } from "../features/billing/LockedJobs";
 import hero from "../assets/images/hero.png";
 
 export const HeroSection = () => {
 
-    const { cv_builder_url } = useSettings();
     const categories = useCategories();
     const featured = usePublicJobs({ featured: true }, 1, 3);
     const latest = usePublicJobs({}, 1, 6);
@@ -124,6 +123,7 @@ export const HeroSection = () => {
                       )
                   }
               </QueryState>
+              <LockedJobs />
               <div className="text-center mt-8">
                   <Button variant="outline" asChild className="h-11">
                       <Link to="/jobs">
@@ -142,7 +142,7 @@ export const HeroSection = () => {
                       <h2>Ton CV est ton premier ambassadeur.</h2>
                       <p>Prépare un CV professionnel et donne plus de force à tes candidatures.</p>
                       <Button asChild className="mt-6 h-11 text-xs">
-                          <Link to={cv_builder_url}>
+                          <Link to="/account/cv">
                               Créer mon CV maintenant
                               <ArrowUpRight />
                           </Link>

@@ -124,7 +124,8 @@ export const JobTable = ({ jobs, basePath, admin = false, canManage = () => true
                 <tr key={j.id}>
                   <td>
                     <strong className="mb-1 block">{j.title}</strong>
-                    <span className="text-muted-foreground">{j.companyName}</span>
+                    {j.isPremium && <span className="tag tag-featured mb-1">Premium</span>}
+                    <span className="block text-muted-foreground">{j.companyName}</span>
                   </td>
                   <td>
                     {j.city}

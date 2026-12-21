@@ -218,7 +218,7 @@ test("une offre favorite devenue indisponible reste retirable", async () => {
   login("candidate");
   tables.saved_jobs = [{ job_id: "j9", job: null }];
   open("/account/saved");
-  expect(await screen.findByText("Cette offre n’est plus disponible.", {}, wait)).toBeInTheDocument();
+  expect(await screen.findByText("Cette offre n’est plus visible : elle est fermée ou réservée aux abonnés Pro.", {}, wait)).toBeInTheDocument();
   click("Retirer des favoris");
   await waitFor(() =>
     expect(writes("saved_jobs")[0]).toMatchObject({ kind: "delete", filters: { job_id: "j9" } }),
@@ -285,11 +285,11 @@ test("le formulaire refuse un salaire incohérent et une date passée", async ()
   open("/recruiter/jobs/new");
   await screen.findByLabelText("Intitulé du poste *", {}, wait);
   fillJob();
-  type("Salaire minimum (facultatif)", "500");
-  type("Salaire maximum (facultatif)", "100");
+  type("Salaire mensuel minimum (facultatif)", "500");
+  type("Salaire mensuel maximum (facultatif)", "100");
   click("Publier l’offre");
   expect(await screen.findByRole("alert")).toHaveTextContent("salaire maximum");
-  type("Salaire maximum (facultatif)", "900");
+  type("Salaire mensuel maximum (facultatif)", "900");
   type("Date limite de candidature (facultatif)", "2020-01-01");
   click("Publier l’offre");
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("date limite"));

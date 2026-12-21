@@ -17,12 +17,16 @@ const content = {
         "L’adresse laissée pour la newsletter et les messages envoyés par le formulaire de contact sont lus uniquement par l’administration d’ULB JOB.",
       ],
       [
+        "Tes CV et tes paiements",
+        "Les CV créés sur le site ne sont visibles que par toi, sauf si tu les joins à une candidature. Les paiements passent par SasPay : nous lui transmettons ton nom, ton email et le montant. Nous gardons l’historique des achats, mais jamais tes codes ni ton numéro de carte.",
+      ],
+      [
         "Supprimer tes données",
         "Tu peux demander la suppression de ton compte et de tes données depuis la page de contact.",
       ],
       [
         "Services externes",
-        "La connexion avec Google, la création de CV et certaines candidatures passent par des services indépendants, qui ont leurs propres règles de confidentialité.",
+        "La connexion avec Google, le paiement et certaines candidatures passent par des services indépendants, qui ont leurs propres règles de confidentialité.",
       ],
     ],
   },
@@ -36,6 +40,14 @@ const content = {
       [
         "Ton compte",
         "Tu es responsable des informations que tu publies et de la confidentialité de ton mot de passe. Un compte utilisé de façon abusive peut être suspendu.",
+      ],
+      [
+        "Formules et paiements",
+        "Les prix sont affichés sur la page Tarifs avant chaque achat. Starter et Pro durent un mois à partir du paiement et ne sont pas renouvelés automatiquement. Si tu passes de Starter à Pro, les jours Starter restants sont reportés après la période Pro. Un paiement de CV donne droit à un CV, modifiable et téléchargeable sans limite.",
+      ],
+      [
+        "Offres Premium et accompagnement",
+        "Les offres Premium sont choisies selon leur salaire ou par l’équipe ULB JOB. La formule Pro comprend jusqu’à 10 heures d’accompagnement par mois, non reportables. Aucune formule ne garantit un entretien ou une embauche.",
       ],
       [
         "Candidatures",

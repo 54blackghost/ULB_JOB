@@ -39,7 +39,8 @@ export const Footer = () => {
                 <Link to="/jobs?category=Formations">
                   Formations
                 </Link>
-                <Link to={settings.cv_builder_url}>Créer mon CV</Link>
+                <Link to="/account/cv">Créer mon CV</Link>
+                <Link to="/pricing">Tarifs</Link>
               </div>
             </div>
             <div>

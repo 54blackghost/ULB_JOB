@@ -17,7 +17,16 @@ const labels = {
   jobs: "Offres",
   jobs_published: "Offres publiées",
   applications: "Candidatures",
+  reports_open: "Signalements à traiter",
   subscribers: "Inscrits à la newsletter",
+};
+
+const links = {
+  users: "/admin/users",
+  companies: "/admin/companies",
+  jobs: "/admin/jobs",
+  reports_open: "/admin/reports",
+  subscribers: "/admin/newsletter",
 };
 
 export const Dashboard = () => {
@@ -30,10 +39,18 @@ export const Dashboard = () => {
     <AdminLayout title="Vue d’ensemble" action={<AddButton />}>
       <QueryState query={stats}>
         {(data) => (
-          <div className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-3">
             {Object.entries(labels).map(([key, label]) => (
               <div className="stat-card" key={key}>
-                <p>{label}</p>
+                <p>
+                  {links[key] ? (
+                    <Link className="underline" to={links[key]}>
+                      {label}
+                    </Link>
+                  ) : (
+                    label
+                  )}
+                </p>
                 <strong>{data[key]}</strong>
               </div>
             ))}

@@ -4,13 +4,12 @@ import { Brand } from '../components/layout/Brand';
 import { Button } from '../components/ui/button';
 import { FileText, ArrowUpRight, Menu, UserRound, X } from 'lucide-react';
 import { useAuth } from "../context/AuthContext";
-import { useSettings } from "../services/site";
+import { NotificationBell } from "../features/notifications/NotificationBell";
 
 
 export const NavBar = () => {
    const [open, setOpen] = useState(false);
   const { user } = useAuth();
-  const { cv_builder_url } = useSettings();
   const account = user
     ? { to: "/account", label: "Mon compte" }
     : { to: "/login", label: "Connexion" };
@@ -31,6 +30,9 @@ export const NavBar = () => {
       <Link to="/career-advice" aria-label="Conseils carrière">
         Conseils carrière
       </Link>
+      <Link to="/pricing" aria-label="Tarifs">
+        Tarifs
+      </Link>
     </>
   );
   return (
@@ -42,7 +44,7 @@ export const NavBar = () => {
             {nav}
           </nav>
           <div className="flex items-center gap-2">
-           
+            <NotificationBell />
             <Button asChild variant="ghost" className="hidden sm:inline-flex h-10 text-xs">
               <Link to={account.to}>
                 <UserRound />
@@ -50,7 +52,7 @@ export const NavBar = () => {
               </Link>
             </Button>
             <Button asChild className="hidden sm:inline-flex h-10 text-xs">
-              <Link to={cv_builder_url} aria-label="Créer mon CV">
+              <Link to="/account/cv" aria-label="Créer mon CV">
                 <FileText />
                 Créer mon CV
                 <ArrowUpRight />
@@ -59,7 +61,7 @@ export const NavBar = () => {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="min-[1001px]:hidden"
               aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
               onClick={() => setOpen(!open)}
             >
@@ -72,7 +74,7 @@ export const NavBar = () => {
         <nav className="mobile-nav" aria-label="Navigation mobile" onClick={() => setOpen(false)}>
           {nav}
           <Link to={account.to}>{account.label}</Link>
-          <Link to={cv_builder_url} aria-label="Créer mon CV">
+          <Link to="/account/cv" aria-label="Créer mon CV">
             Créer mon CV
           </Link>
           

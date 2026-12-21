@@ -17,10 +17,12 @@ import { toast } from "sonner";
 
 import { Button } from "../../components/ui/button";
 import { displayDate, effectiveStatus, statusLabels } from "../../features/jobs/store";
+import { LockedJobDetail } from "../../features/billing/LockedJobs";
 import { ApplyPanel, SaveButton } from "../../features/applications/ApplyPanel";
+import { ReportButton } from "../../features/reports/ReportButton";
 import { CompanyLogo } from "../../features/recruiter/CompanyLogo";
 import { useAuth } from "../../context/AuthContext";
-import { fetchJobBySlug, usePublicJobs } from "../../services/jobs";
+import { fetchJobBySlug, useLockedJobs, usePublicJobs } from "../../services/jobs";
 
 import { JobCard } from "../../components/jobs/JobCard";
 import { PublicLayout } from "../layout/PublicLayout";
@@ -61,6 +63,24 @@ const Similar = ({ job }) => {
   );
 };
 
+/** Offre invisible : soit Premium (aperçu verrouillé), soit vraiment indisponible. */
+const Unavailable = ({ slug }) => (
+  <QueryState query={useLockedJobs({ slug }, 1)}>
+    {([locked]) =>
+      locked ? (
+        <LockedJobDetail job={locked} />
+      ) : (
+        <div className="empty-state">
+          <h1 className="text-2xl font-bold">Cette offre n’est pas disponible.</h1>
+          <Button asChild className="mt-5">
+            <Link to="/jobs">Toutes les opportunités</Link>
+          </Button>
+        </div>
+      )
+    }
+  </QueryState>
+);
+
 export const JobDetail = ({ slug }) => {
   const { user, ready } = useAuth();
   // La clé contient le visiteur : un brouillon n'est visible que de son entreprise.
@@ -76,12 +96,7 @@ export const JobDetail = ({ slug }) => {
           job ? (
             <JobContent job={job} />
           ) : (
-            <div className="empty-state">
-              <h1 className="text-2xl font-bold">Cette offre n’est pas disponible.</h1>
-              <Button asChild className="mt-5">
-                <Link to="/jobs">Toutes les opportunités</Link>
-              </Button>
-            </div>
+            <Unavailable slug={slug} />
           )
         }
       </QueryState>
@@ -116,6 +131,7 @@ const JobContent = ({ job }) => {
                 {status !== "published" && (
                   <span className="tag text-destructive">Offre {statusLabels[status].toLowerCase()}</span>
                 )}
+                {job.isPremium && <span className="tag tag-featured">Premium</span>}
                 {job.isUrgent && <span className="tag text-destructive">Urgent</span>}
                 {job.isFeatured && <span className="tag tag-featured">À la une</span>}
               </div>
@@ -246,6 +262,9 @@ const JobContent = ({ job }) => {
                 <Copy />
               </Button>
             </div>
+          </div>
+          <div className="mt-5">
+            <ReportButton type="job" id={job.id} />
           </div>
         </aside>
       </div>

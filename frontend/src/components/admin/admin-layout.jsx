@@ -6,7 +6,10 @@ import {
   Plus,
   Tags,
   Building2,
+  CreditCard,
+  LifeBuoy,
   Mail,
+  Flag,
   MessageSquare,
   Settings,
   ArrowLeft,
@@ -14,6 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { useAuth } from "../../context/AuthContext";
+import { NotificationBell } from "../../features/notifications/NotificationBell";
 import { Brand } from "../../components/layout/Brand";
 
 export const AdminLayout = ({ children, title, action }) => {
@@ -43,6 +47,14 @@ export const AdminLayout = ({ children, title, action }) => {
             <Building2 size={17} />
             Entreprises et organismes
           </NavLink>
+          <NavLink to="/admin/payments" end>
+            <CreditCard size={17} />
+            Paiements
+          </NavLink>
+          <NavLink to="/admin/coaching" end>
+            <LifeBuoy size={17} />
+            Accompagnement
+          </NavLink>
           <NavLink to="/admin/newsletter" end>
             <Mail size={17} />
             Newsletter
@@ -54,6 +66,10 @@ export const AdminLayout = ({ children, title, action }) => {
           <NavLink to="/admin/messages" end>
             <MessageSquare size={17} />
             Messages reçus
+          </NavLink>
+          <NavLink to="/admin/reports" end>
+            <Flag size={17} />
+            Signalements
           </NavLink>
           <NavLink to="/admin/users" end>
             <ShieldCheckIcon size={17} />
@@ -79,7 +95,10 @@ export const AdminLayout = ({ children, title, action }) => {
             <p className="eyebrow text-muted-foreground mb-2">ULB JOB · ADMINISTRATION</p>
             <h1>{title}</h1>
           </div>
-          {action}
+          <div className="flex items-center gap-3">
+            {action}
+            <NotificationBell />
+          </div>
         </div>
         {children}
       </main>

@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase-client";
 import { todayIso } from "../features/jobs/store";
 import { unwrap } from "./errors";
@@ -37,6 +38,9 @@ export const toJob = (row) => ({
   deadline: row.deadline,
   status: row.status,
   isFeatured: row.is_featured,
+  isPremium: row.is_premium ?? false,
+  premiumMode: row.premium_mode,
+  sector: row.sector,
   isUrgent: row.is_urgent,
   publishedAt: row.published_at?.slice(0, 10) ?? null,
   createdBy: row.created_by,
@@ -55,15 +59,18 @@ const page = async (query, number, size) => {
 const cleanSearch = (value = "") => value.replace(/["\\(),*%{}]/g, " ").replace(/\s+/g, " ").trim();
 const notExpired = () => `deadline.is.null,deadline.gte.${todayIso()}`;
 
+// Les compétences sont comparées à l'identique : on essaie les écritures courantes.
+const spellings = (text) => {
+  const lower = text.toLowerCase();
+  return [...new Set([text, lower, lower[0].toUpperCase() + lower.slice(1), text.toUpperCase()])];
+};
+
 const searchFilter = async (text) => {
   const { data } = await supabase.from("companies").select("id").ilike("name", `%${text}%`).limit(50);
-  const lower = text.toLowerCase();
-  // Les compétences sont comparées à l'identique : on essaie les écritures courantes.
-  const spellings = new Set([text, lower, lower[0].toUpperCase() + lower.slice(1), text.toUpperCase()]);
   return [
     `search_vector.wfts(french)."${text}"`,
     `title.ilike."*${text}*"`,
-    ...[...spellings].map((s) => `required_skills.cs.{"${s}"}`),
+    ...spellings(text).map((s) => `required_skills.cs.{"${s}"}`),
     ...(data?.length ? [`company_id.in.(${data.map((c) => c.id).join(",")})`] : []),
   ].join(",");
 };
@@ -94,12 +101,63 @@ export const listPublicJobs = async (filters = {}, number = 1, size = 6) => {
   return page(query.order("published_at", { ascending: false }).order("id"), number, size);
 };
 
-export const usePublicJobs = (filters, number, size) =>
-  useQuery({
-    queryKey: ["public", "jobs", filters, number, size],
+/** Offres ouvertes demandant une compétence du candidat, sans celles où il a déjà postulé. */
+export const fetchRecommendedJobs = async (userId, size = 3) => {
+  const [skills, applied] = (
+    await Promise.all([
+      supabase.from("profile_skills").select("skills(name)").eq("user_id", userId),
+      supabase.from("applications").select("job_id").eq("candidate_id", userId),
+    ])
+  ).map(unwrap);
+  const names = skills.map((s) => cleanSearch(s.skills.name)).filter(Boolean);
+  if (!names.length) return [];
+  const wanted = names.flatMap(spellings).map((s) => `"${s}"`);
+  let query = supabase
+    .from("jobs")
+    .select(jobColumns)
+    .eq("status", "published")
+    .or(notExpired())
+    .filter("required_skills", "ov", `{${wanted.join(",")}}`);
+  if (applied.length) query = query.not("id", "in", `(${applied.map((a) => a.job_id).join(",")})`);
+  return unwrap(await query.order("published_at", { ascending: false }).limit(size)).map(toJob);
+};
+
+// La clé contient le membre : les offres visibles dépendent de son abonnement.
+export const usePublicJobs = (filters, number, size) => {
+  const { user, ready } = useAuth();
+  return useQuery({
+    queryKey: ["jobs", "public", user?.id ?? "anon", filters, number, size],
     queryFn: () => listPublicJobs(filters, number, size),
+    enabled: ready,
     placeholderData: keepPreviousData,
   });
+};
+
+/**
+ * Aperçu des offres Premium que le visiteur ne peut pas ouvrir : titre, lieu et contrat.
+ * La base ne transmet rien d'autre, et renvoie une liste vide aux abonnés Pro.
+ */
+export const useLockedJobs = (filters = {}, size = 3, enabled = true) => {
+  const { user, ready } = useAuth();
+  return useQuery({
+    queryKey: ["jobs", "locked", user?.id ?? "anon", filters, size],
+    enabled: ready && enabled,
+    queryFn: async () =>
+      unwrap(
+        await supabase.rpc("get_locked_jobs", {
+          job_slug: filters.slug || null,
+          search: filters.query?.trim() || null,
+          in_country: filters.country || null,
+          in_city: filters.city?.trim() || null,
+          in_category: filters.category || null,
+          in_contract: filters.contract || null,
+          only_remote: !!filters.remote,
+          since_days: filters.days ? Number(filters.days) : null,
+          max_rows: size,
+        }),
+      ) ?? [],
+  });
+};
 
 export const fetchJobBySlug = async (slug) => {
   const row = unwrap(

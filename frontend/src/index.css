@@ -887,16 +887,8 @@ progress::-moz-progress-bar {
     grid-template-columns: repeat(3, 1fr);
   }
 }
-@media (max-width: 760px) {
-  .page-width {
-    width: calc(100% - 36px);
-  }
-  .site-header {
-    height: 73px;
-  }
-  .brand {
-    font-size: 22px;
-  }
+/* Menu compact dès que les liens ne tiennent plus sur une ligne. */
+@media (max-width: 1000px) {
   .nav-links {
     display: none;
   }
@@ -910,6 +902,17 @@ progress::-moz-progress-bar {
   .mobile-nav a {
     padding: 10px;
     font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .page-width {
+    width: calc(100% - 36px);
+  }
+  .site-header {
+    height: 73px;
+  }
+  .brand {
+    font-size: 22px;
   }
   .hero {
     min-height: 635px;

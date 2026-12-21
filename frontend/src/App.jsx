@@ -3,9 +3,11 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import LandingPage from "./pages/LandingPage";
 import { PageLoader, RequireAdmin, RequireAuth, RequireRecruiter } from "./features/auth/guards";
+import { NotificationListener } from "./features/notifications/NotificationListener";
 
 /** Charge à la demande un composant exporté par son nom. */
 const page = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const billing = () => import("./components/admin/admin-billing");
 const recruiter = () => import("./features/recruiter/RecruiterPages");
 const candidate = () => import("./features/applications/CandidatePages");
 const adminJobs = () => import("./components/admin/admin-jobs");
@@ -26,11 +28,21 @@ const SigninPage = lazy(() => import("./features/auth/Signin"));
 const ForgotPage = lazy(() => import("./features/auth/forgot"));
 const ResetPage = lazy(() => import("./features/auth/reset"));
 const AccountPage = lazy(() => import("./features/account/AccountPage"));
+const NotificationsPage = lazy(() => import("./features/notifications/NotificationsPage"));
 const ProfileEditPage = lazy(() => import("./features/profile/ProfileEditPage"));
 const ProfileViewPage = lazy(() => import("./features/profile/ProfileViewPage"));
 const Dashboard = lazy(() => import("./components/admin/dashboard"));
 const CompanyPage = lazy(() => import("./features/recruiter/CompanyPage"));
 const ReceivedApplications = lazy(() => import("./features/recruiter/ReceivedApplications"));
+const TeamPage = lazy(() => import("./features/recruiter/TeamPage"));
+const PricingPage = lazy(() => import("./features/billing/PricingPage"));
+const PaymentPage = lazy(() => import("./features/billing/PaymentPage"));
+const CoachingPage = lazy(() => import("./features/billing/CoachingPage"));
+const CvListPage = lazy(() => import("./features/cv/CvListPage"));
+const CvEditorPage = lazy(() => import("./features/cv/CvEditorPage"));
+const AdminPayments = page(billing, "AdminPayments");
+const AdminCoaching = page(billing, "AdminCoaching");
+const AdminReports = lazy(() => import("./components/admin/admin-reports"));
 const RecruiterHome = page(recruiter, "RecruiterHome");
 const CompanyEditor = page(recruiter, "CompanyEditor");
 const RecruiterJobForm = page(recruiter, "RecruiterJobForm");
@@ -56,6 +68,7 @@ function App() {
   return (
     <Suspense fallback={<PageLoader />}>
       <ScrollToTop />
+      <NotificationListener />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/homepage" element={<HomePage />} />
@@ -67,6 +80,7 @@ function App() {
         <Route path="/remote" element={<Jobs remote />} />
         <Route path="/career-advice" element={<CareerPage />} />
         <Route path="/career-advice/:slug" element={<CareerPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
@@ -82,11 +96,17 @@ function App() {
           <Route path="/account" element={<AccountPage />} />
           <Route path="/account/profile" element={<ProfileEditPage />} />
           <Route path="/account/applications" element={<MyApplications />} />
+          <Route path="/account/notifications" element={<NotificationsPage />} />
           <Route path="/account/saved" element={<SavedJobs />} />
+          <Route path="/account/cv" element={<CvListPage />} />
+          <Route path="/account/cv/:id" element={<CvEditorPage />} />
+          <Route path="/account/coaching" element={<CoachingPage />} />
+          <Route path="/payment" element={<PaymentPage />} />
           <Route path="/recruiter" element={<RequireRecruiter />}>
             <Route index element={<RecruiterHome />} />
             <Route path="companies/new" element={<CompanyEditor key="new" />} />
             <Route path="companies/:id" element={<CompanyEditor key="edit" />} />
+            <Route path="companies/:id/team" element={<TeamPage />} />
             <Route path="jobs/new" element={<RecruiterJobForm key="new" />} />
             <Route path="jobs/:id/edit" element={<RecruiterJobForm key="edit" />} />
             <Route path="jobs/:id/applications" element={<ReceivedApplications />} />
@@ -101,6 +121,9 @@ function App() {
             <Route path="companies" element={<AdminCompanies />} />
             <Route path="newsletter" element={<AdminNewsletter />} />
             <Route path="messages" element={<AdminMessages />} />
+            <Route path="reports" element={<AdminReports />} />
+            <Route path="payments" element={<AdminPayments />} />
+            <Route path="coaching" element={<AdminCoaching />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>

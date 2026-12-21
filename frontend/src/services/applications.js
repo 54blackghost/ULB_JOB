@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase-client";
+import { todayIso } from "../features/jobs/store";
 import { unwrap } from "./errors";
 
 export const applicationLabels = {
@@ -69,3 +70,49 @@ export const addNote = async (applicationId, authorId, body) =>
 
 export const deleteNote = async (id) =>
   unwrap(await supabase.from("application_notes").delete().eq("id", id).select("id").single());
+
+// ---------------------------------------------------------------- tableau de bord recruteur
+
+const countRows = async (query) => {
+  const { count, error } = await query;
+  if (error) throw error;
+  return count ?? 0;
+};
+
+export const fetchRecruitingStats = async (companyIds) => {
+  // Le filtre par entreprise exclut les candidatures que la personne a elle-même envoyées.
+  const applications = () =>
+    supabase
+      .from("applications")
+      .select("id, job:jobs!inner(company_id)", { count: "exact", head: true })
+      .in("job.company_id", companyIds);
+  const [published, received, pending, shortlisted, accepted] = await Promise.all(
+    [
+      supabase
+        .from("jobs")
+        .select("id", { count: "exact", head: true })
+        .in("company_id", companyIds)
+        .eq("status", "published")
+        .or(`deadline.is.null,deadline.gte.${todayIso()}`),
+      applications(),
+      applications().eq("status", "pending"),
+      applications().eq("status", "shortlisted"),
+      applications().eq("status", "accepted"),
+    ].map(countRows),
+  );
+  return { published, received, pending, shortlisted, accepted };
+};
+
+/** Candidatures en cours les plus récentes, avec de quoi comparer les compétences. */
+export const fetchActiveApplications = async (companyIds) =>
+  unwrap(
+    await supabase
+      .from("applications")
+      .select(
+        "id, status, job_id, job:jobs!inner(title, company_id, required_skills), candidate:profiles(id, first_name, last_name, professional_name, avatar_url, profile_skills(skills(name)))",
+      )
+      .in("job.company_id", companyIds)
+      .in("status", ["pending", "reviewing", "shortlisted"])
+      .order("created_at", { ascending: false })
+      .limit(100),
+  );

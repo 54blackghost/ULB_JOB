@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { Button } from "../../components/ui/button";
 import { QueryState } from "../../components/layout/Workspace";
 import { fetchJobRow, saveJob, useCategories } from "../../services/jobs";
+import { price } from "../../services/billing";
+import { usePremiumThreshold } from "../../services/site";
 import { EntityForm } from "../profile/EntityForm";
 import {
   contracts,
@@ -11,13 +13,20 @@ import {
   currencies,
   experienceLevels,
   locationTypes,
+  sectors,
   todayIso,
 } from "./store";
 
 const same = (list) => Object.fromEntries(list.map((v) => [v, v]));
 const byId = (rows) => Object.fromEntries(rows.map((r) => [r.id, r.name]));
 
-const jobFields = ({ companies, categories, editing, admin }) =>
+const premiumModes = {
+  auto: "Automatique, selon le salaire",
+  basic: "Toujours une offre de base",
+  premium: "Toujours Premium",
+};
+
+const jobFields = ({ companies, categories, editing, admin, threshold }) =>
   [
     { name: "title", label: "Intitulé du poste", required: true, minLength: 3, maxLength: 160 },
     // L'entreprise d'une offre ne change plus après sa création.
@@ -35,14 +44,30 @@ const jobFields = ({ companies, categories, editing, admin }) =>
       required: true,
       empty: "Choisir…",
     },
+    {
+      name: "sector",
+      label: "Domaine d’activité",
+      options: same(sectors),
+      empty: "Non précisé",
+      hint: "Les abonnés de ce domaine sont prévenus à la publication.",
+    },
     { name: "contract_type", label: "Type de contrat", options: same(contracts) },
     { name: "location_type", label: "Mode de travail", options: same(locationTypes) },
     { name: "country", label: "Pays", options: same(countries) },
     { name: "city", label: "Ville", required: true, maxLength: 80 },
     { name: "address", label: "Adresse (facultatif)", maxLength: 250 },
     { name: "experience_level", label: "Niveau d’expérience", options: same(experienceLevels) },
-    { name: "salary_min", label: "Salaire minimum (facultatif)", type: "number", min: 0, step: "any" },
-    { name: "salary_max", label: "Salaire maximum (facultatif)", type: "number", min: 0, step: "any" },
+    { name: "salary_min", label: "Salaire mensuel minimum (facultatif)", type: "number", min: 0, step: "any" },
+    {
+      name: "salary_max",
+      label: "Salaire mensuel maximum (facultatif)",
+      type: "number",
+      min: 0,
+      step: "any",
+      hint: threshold
+        ? `À partir de ${price(threshold)}, l’offre devient Premium : seuls les abonnés Pro la voient en entier et peuvent postuler.`
+        : undefined,
+    },
     { name: "currency", label: "Devise", options: same(currencies) },
     { name: "deadline", label: "Date limite de candidature (facultatif)", type: "date" },
     { name: "contact_email", label: "Email de contact public (facultatif)", type: "email", maxLength: 254 },
@@ -76,11 +101,12 @@ const jobFields = ({ companies, categories, editing, admin }) =>
       name: "required_skills",
       label: "Compétences recherchées",
       type: "list",
-      hint: "Une par ligne. Les candidats qui ont ces compétences sont prévenus à la publication.",
+      hint: "Une par ligne. Les abonnés qui ont ces compétences sont prévenus à la publication.",
     },
     { name: "benefits", label: "Avantages (facultatif)", type: "textarea", rows: 3, maxLength: 5000 },
     { name: "is_urgent", label: "Offre urgente", type: "checkbox" },
     admin && { name: "is_featured", label: "Mettre à la une", type: "checkbox" },
+    admin && { name: "premium_mode", label: "Classement Premium", options: premiumModes },
   ].filter(Boolean);
 
 const validate = (values, status) => {
@@ -105,6 +131,7 @@ export const JobEditor = ({ companies, admin = false, backTo }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const categories = useCategories();
+  const threshold = usePremiumThreshold().data;
   const job = useQuery({
     queryKey: ["jobs", "row", id],
     queryFn: () => fetchJobRow(id),
@@ -119,7 +146,7 @@ export const JobEditor = ({ companies, admin = false, backTo }) => {
       {(list) => (
         <EntityForm
           id="job"
-          fields={jobFields({ companies, categories: list, editing: !!id, admin })}
+          fields={jobFields({ companies, categories: list, editing: !!id, admin, threshold })}
           initial={initial}
           actions={actionsFor(initial)}
           validate={validate}

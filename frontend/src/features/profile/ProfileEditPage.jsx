@@ -215,7 +215,7 @@ const Editor = ({ data, userId }) => {
           <Toggle
             checked={contact.job_alerts}
             label="Recevoir les alertes d’offres"
-            text="Une notification sur le site quand une offre correspond à tes compétences."
+            text="Une notification en direct quand une offre correspond à ton domaine ou à tes compétences. Inclus dans Starter et Pro."
             onChange={toggle(api.updateContact, "job_alerts")}
           />
         </div>

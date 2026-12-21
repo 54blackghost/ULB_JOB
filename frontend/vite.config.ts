@@ -15,5 +15,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: "./src/test/setup.js",
+    // Au-dessus des attentes de 10 s utilisées dans les tests.
+    testTimeout: 20000,
   },
 });

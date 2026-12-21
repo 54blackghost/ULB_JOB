@@ -1,13 +1,19 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, Building2, ChevronLeft, Pencil, Plus } from "lucide-react";
+import { BadgeCheck, Building2, ChevronLeft, Pencil, Plus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Pager } from "../../components/admin/pager";
 import { QueryState, Workspace } from "../../components/layout/Workspace";
 import { Button } from "../../components/ui/button";
 import { useAuth } from "../../context/AuthContext";
-import { canEditCompany, changeLogo, saveCompany, useMyCompanies } from "../../services/companies";
+import {
+  canEditCompany,
+  changeLogo,
+  memberLabels,
+  saveCompany,
+  useMyCompanies,
+} from "../../services/companies";
 import { listManagedJobs } from "../../services/jobs";
 import { JobEditor } from "../jobs/JobEditor";
 import { JobTable } from "../jobs/JobTable";
@@ -16,10 +22,10 @@ import { EntityForm } from "../profile/EntityForm";
 import { FilePicker } from "../profile/files";
 import { companyFields } from "./companyFields";
 import { CompanyLogo } from "./CompanyLogo";
+import { RecruitingStats } from "./RecruitingStats";
 
 const EYEBROW = "ESPACE RECRUTEUR";
 const PAGE_SIZE = 20;
-const memberLabels = { owner: "Propriétaire", manager: "Gestionnaire", recruiter: "Recruteur" };
 
 const Back = () => (
   <Link to="/recruiter" className="section-link mb-7">
@@ -111,6 +117,7 @@ export const RecruiterHome = () => {
             <NoCompany />
           ) : (
             <>
+              <RecruitingStats companies={list} />
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-lg font-extrabold">Mes entreprises</h2>
                 <Button asChild variant="outline">
@@ -135,6 +142,11 @@ export const RecruiterHome = () => {
                         {c.is_suspended ? "Suspendue par l’administration" : memberLabels[c.memberRole]}
                       </p>
                     </div>
+                    <Button asChild variant="ghost" size="icon" title="Équipe">
+                      <Link to={`/recruiter/companies/${c.id}/team`} aria-label={`Équipe de ${c.name}`}>
+                        <Users />
+                      </Link>
+                    </Button>
                     {canEditCompany(c) && (
                       <Button asChild variant="ghost" size="icon">
                         <Link to={`/recruiter/companies/${c.id}`} aria-label={`Modifier ${c.name}`}>

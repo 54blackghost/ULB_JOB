@@ -9,6 +9,7 @@ import { QueryState } from "../../components/layout/Workspace";
 import { Button } from "../../components/ui/button";
 import { fetchCompany } from "../../services/companies";
 import { usePublicJobs } from "../../services/jobs";
+import { ReportButton } from "../reports/ReportButton";
 import { CompanyLogo } from "./CompanyLogo";
 
 const Info = ({ icon: Icon, children }) =>
@@ -105,6 +106,7 @@ export const CompanyPage = () => {
                 <Text title="À propos">{company.description}</Text>
                 <Text title="Activités">{company.activities}</Text>
                 <CompanyJobs companyId={company.id} />
+                <ReportButton type="company" id={company.id} />
               </div>
             </>
           ) : (
