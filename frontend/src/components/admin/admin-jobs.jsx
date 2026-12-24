@@ -83,15 +83,8 @@ export const AdminJobForm = () => {
   return (
     <AdminLayout title={id ? "Modifier l’offre" : "Ajouter une offre"}>
       <QueryState query={companies}>
-        {({ rows }) =>
-          rows.length ? (
-            <JobEditor admin companies={rows} backTo="/admin/jobs" />
-          ) : (
-            <p className="empty-state">
-              Ajoute d’abord une entreprise dans « Entreprises et organismes ».
-            </p>
-          )
-        }
+        {/* L'entreprise est facultative pour l'administration (offres reprises d'ailleurs). */}
+        {({ rows }) => <JobEditor admin companies={rows} backTo="/admin/jobs" />}
       </QueryState>
     </AdminLayout>
   );

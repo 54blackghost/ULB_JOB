@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase-client";
 import { todayIso } from "../features/jobs/store";
 import { unwrap } from "./errors";
+import { publicUrl, removeFile, removePublicFile, upload } from "./files";
 
 export const jobColumns =
   "*, company:companies(id, name, slug, logo_url, is_verified), category:job_categories!inner(name)";
@@ -13,7 +14,9 @@ export const toJob = (row) => ({
   slug: row.slug,
   title: row.title,
   companyId: row.company_id,
-  companyName: row.company?.name ?? "Entreprise indisponible",
+  companyName:
+    row.company?.name ??
+    (row.company_id ? "Entreprise indisponible" : (row.company_name ?? "Entreprise non communiquée")),
   companySlug: row.company?.slug,
   companyLogo: row.company?.logo_url,
   companyVerified: row.company?.is_verified ?? false,
@@ -35,6 +38,7 @@ export const toJob = (row) => ({
   currency: row.currency,
   applicationUrl: row.application_url,
   applyInstructions: row.apply_instructions ?? null,
+  imageUrl: row.image_url ?? null,
   contactEmail: row.contact_email,
   deadline: row.deadline,
   status: row.status,
@@ -192,6 +196,25 @@ export const saveJob = async (values, id) => {
     ? supabase.from("jobs").update(values).eq("id", id)
     : supabase.from("jobs").insert(values);
   return unwrap(await query.select("id, slug").single());
+};
+
+/**
+ * Enregistre une offre et son image : « image » est un fichier choisi,
+ * « remove_image » retire l'image actuelle. L'ancienne image est ensuite effacée.
+ */
+export const saveJobWithImage = async ({ image, remove_image, ...values }, id, userId, oldUrl) => {
+  const path = image && (await upload("job-images", userId, image));
+  if (path) values.image_url = publicUrl("job-images", path);
+  else if (remove_image) values.image_url = null;
+  let saved;
+  try {
+    saved = await saveJob(values, id);
+  } catch (error) {
+    if (path) await removeFile("job-images", path);
+    throw error;
+  }
+  if ((path || remove_image) && oldUrl) await removePublicFile("job-images", oldUrl);
+  return saved;
 };
 
 export const deleteJob = async (id) =>

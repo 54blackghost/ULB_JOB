@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "../../components/ui/button";
 import { QueryState } from "../../components/layout/Workspace";
-import { fetchJobRow, saveJob, useCategories } from "../../services/jobs";
+import { useAuth } from "../../context/AuthContext";
+import { fetchJobRow, saveJobWithImage, useCategories } from "../../services/jobs";
 import { price } from "../../services/billing";
 import { usePremiumThreshold } from "../../services/site";
 import { EntityForm } from "../profile/EntityForm";
@@ -26,7 +27,7 @@ const premiumModes = {
   premium: "Toujours Premium",
 };
 
-export const jobFields = ({ companies, categories, editing, admin, threshold }) =>
+export const jobFields = ({ companies, categories, editing, admin, threshold, hasImage }) =>
   [
     { name: "title", label: "Intitulé du poste", required: true, minLength: 3, maxLength: 160 },
     // L'entreprise d'une offre ne change plus après sa création.
@@ -34,8 +35,15 @@ export const jobFields = ({ companies, categories, editing, admin, threshold }) 
       name: "company_id",
       label: "Entreprise",
       options: byId(companies),
-      required: true,
-      empty: companies.length > 1 ? "Choisir…" : undefined,
+      // L'administration peut reprendre une offre d'ailleurs, sans fiche entreprise.
+      required: !admin,
+      empty: admin ? "Aucune : offre reprise d’ailleurs" : companies.length > 1 ? "Choisir…" : undefined,
+    },
+    admin && {
+      name: "company_name",
+      label: "Nom de l’entreprise affiché (facultatif)",
+      maxLength: 160,
+      hint: "Sans fiche entreprise. Vide : « Entreprise non communiquée ».",
     },
     {
       name: "category_id",
@@ -57,7 +65,12 @@ export const jobFields = ({ companies, categories, editing, admin, threshold }) 
     { name: "country", label: "Pays", options: same(countries) },
     { name: "city", label: "Ville", required: true, maxLength: 80 },
     { name: "address", label: "Adresse (facultatif)", maxLength: 250 },
-    { name: "experience_level", label: "Niveau d’expérience", options: same(experienceLevels) },
+    {
+      name: "experience_level",
+      label: "Niveau d’expérience",
+      options: same(experienceLevels),
+      empty: "Non précisé",
+    },
     { name: "salary_min", label: "Salaire mensuel minimum (facultatif)", type: "number", min: 0, step: "any" },
     {
       name: "salary_max",
@@ -112,6 +125,16 @@ export const jobFields = ({ companies, categories, editing, admin, threshold }) 
       type: "list",
       hint: "Une par ligne. Les abonnés qui ont ces compétences sont prévenus à la publication.",
     },
+    {
+      name: "image",
+      label: "Image de l’annonce (facultatif)",
+      type: "file",
+      accept: "image/jpeg,image/png,image/webp",
+      hint: hasImage
+        ? "Une image est déjà enregistrée. Choisis-en une autre pour la remplacer."
+        : "Affiche ou visuel de l’offre. JPG, PNG ou WebP, 5 Mo maximum.",
+    },
+    hasImage && { name: "remove_image", label: "Retirer l’image actuelle", type: "checkbox" },
     { name: "benefits", label: "Avantages (facultatif)", type: "textarea", rows: 3, maxLength: 5000 },
     { name: "is_urgent", label: "Offre urgente", type: "checkbox" },
     admin && { name: "is_featured", label: "Mettre à la une", type: "checkbox" },
@@ -119,6 +142,8 @@ export const jobFields = ({ companies, categories, editing, admin, threshold }) 
   ].filter(Boolean);
 
 export const validateJob = (values, status) => {
+  if (!values.company_id && !values.apply_instructions && !values.application_url)
+    return "Sans entreprise, indique comment postuler (lien ou instructions) : personne ne recevrait les candidatures.";
   if (values.salary_min !== null && values.salary_max !== null && values.salary_max < values.salary_min)
     return "Le salaire maximum doit être supérieur ou égal au minimum.";
   if (status === "published" && values.deadline && values.deadline < todayIso())
@@ -139,6 +164,7 @@ export const JobEditor = ({ companies, admin = false, backTo }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const categories = useCategories();
   const threshold = usePremiumThreshold().data;
   const job = useQuery({
@@ -155,13 +181,21 @@ export const JobEditor = ({ companies, admin = false, backTo }) => {
       {(list) => (
         <EntityForm
           id="job"
-          fields={jobFields({ companies, categories: list, editing: !!id, admin, threshold })}
+          fields={jobFields({
+            companies,
+            categories: list,
+            editing: !!id,
+            admin,
+            threshold,
+            hasImage: !!initial?.image_url,
+          })}
           initial={initial}
           actions={actionsFor(initial)}
-          validate={validateJob}
+          // En modification, l'entreprise n'est plus dans le formulaire : on garde la sienne.
+          validate={(values, status) => validateJob({ company_id: initial?.company_id, ...values }, status)}
           onCancel={() => navigate(backTo)}
           onSubmit={async (values, status) => {
-            const saved = await saveJob({ ...values, status }, id);
+            const saved = await saveJobWithImage({ ...values, status }, id, user.id, initial?.image_url);
             await Promise.all([
               queryClient.invalidateQueries({ queryKey: ["jobs"] }),
               queryClient.invalidateQueries({ queryKey: ["public"] }),

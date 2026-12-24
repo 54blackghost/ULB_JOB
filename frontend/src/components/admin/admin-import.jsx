@@ -4,10 +4,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { listCompanies } from "../../services/companies";
-import { saveJob, useCategories } from "../../services/jobs";
+import { useAuth } from "../../context/AuthContext";
+import { saveJobWithImage, useCategories } from "../../services/jobs";
 import { usePremiumThreshold } from "../../services/site";
 import { jobFields, validateJob } from "../../features/jobs/JobEditor";
-import { parseAnnouncement } from "../../features/jobs/import";
+import { onlyLinks, parseAnnouncement } from "../../features/jobs/import";
 import { EntityForm } from "../../features/profile/EntityForm";
 import { QueryState } from "../layout/Workspace";
 import { Button } from "../ui/button";
@@ -21,6 +22,7 @@ const actions = [
 /** Une offre détectée : formulaire prérempli, puis lien vers l'offre enregistrée. */
 const Draft = ({ number, draft, companies, categories, threshold, onDone, onDrop }) => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   if (draft.saved)
     return (
       <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg bg-muted p-4 text-sm">
@@ -61,7 +63,7 @@ const Draft = ({ number, draft, companies, categories, threshold, onDone, onDrop
         onCancel={onDrop}
         cancelLabel="Ignorer cette offre"
         onSubmit={async (values, status) => {
-          const saved = await saveJob({ ...values, status });
+          const saved = await saveJobWithImage({ ...values, status }, undefined, user.id);
           await Promise.all([
             queryClient.invalidateQueries({ queryKey: ["jobs"] }),
             queryClient.invalidateQueries({ queryKey: ["public"] }),
@@ -98,7 +100,7 @@ export const AdminImport = () => {
                   className="mb-8"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    const found = parseAnnouncement(text, { categories: list });
+                    const found = parseAnnouncement(text, { categories: list, companies: rows });
                     setDrafts(found.map((d) => ({ ...d, key: crypto.randomUUID() })));
                   }}
                 >
@@ -111,7 +113,7 @@ export const AdminImport = () => {
                     rows={12}
                     value={text}
                     onChange={(e) => setText(e.target.value)}
-                    placeholder="Colle ici l’annonce copiée depuis WhatsApp, Facebook, un email…"
+                    placeholder="Colle ici le texte de l’annonce : WhatsApp, Facebook, LinkedIn, email…"
                     aria-describedby="announcement-hint"
                   />
                   <p id="announcement-hint" className="mt-1 text-xs text-muted-foreground">
@@ -125,7 +127,9 @@ export const AdminImport = () => {
 
                 {drafts && !drafts.length && (
                   <p role="alert" className="text-sm">
-                    Aucune offre trouvée dans ce texte.
+                    {onlyLinks(text)
+                      ? "Un lien seul ne peut pas être lu : LinkedIn, Facebook et les autres réseaux bloquent la lecture automatique. Ouvre la publication, copie tout son texte et colle-le ici. Enregistre son image pour l’ajouter à l’offre."
+                      : "Aucune offre trouvée dans ce texte."}
                   </p>
                 )}
                 {drafts?.length > 0 && (
@@ -133,12 +137,8 @@ export const AdminImport = () => {
                     <p role="status" className="text-sm">
                       {drafts.length} offre{drafts.length > 1 ? "s" : ""} détectée
                       {drafts.length > 1 ? "s" : ""}. Vérifie chaque champ, surtout l’entreprise, puis
-                      publie.{" "}
-                      {!rows.length && (
-                        <Link className="underline" to="/admin/companies">
-                          Ajoute d’abord une entreprise.
-                        </Link>
-                      )}
+                      publie. L’entreprise est facultative, et tu peux ajouter l’image de
+                      l’annonce dans chaque offre.
                     </p>
                     {drafts.map((draft, i) => (
                       <Draft

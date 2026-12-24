@@ -152,6 +152,15 @@ const JobContent = ({ job }) => {
       </section>
       <div className="page-width detail-layout">
         <article className="prose-job">
+          {job.imageUrl && (
+            <a href={job.imageUrl} target="_blank" rel="noopener noreferrer" className="mb-8 block">
+              <img
+                src={job.imageUrl}
+                alt={`Visuel de l’annonce : ${job.title}`}
+                className="max-h-[36rem] w-full rounded-lg border border-border bg-muted object-contain"
+              />
+            </a>
+          )}
           <h2>À propos de cette opportunité</h2>
           <p className="break-words whitespace-pre-line">{job.description}</p>
           {job.responsibilities.length > 0 && (

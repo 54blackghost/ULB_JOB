@@ -12,6 +12,7 @@ const documents = {
 export const fileRules = {
   avatars: { types: images, maxMb: 2, label: "JPG, PNG ou WebP, 2 Mo maximum" },
   "company-logos": { types: images, maxMb: 2, label: "JPG, PNG ou WebP, 2 Mo maximum" },
+  "job-images": { types: images, maxMb: 5, label: "JPG, PNG ou WebP, 5 Mo maximum" },
   portfolio: { types: images, maxMb: 5, label: "JPG, PNG ou WebP, 5 Mo maximum" },
   cvs: { types: documents, maxMb: 5, label: "PDF, DOC ou DOCX, 5 Mo maximum" },
 };

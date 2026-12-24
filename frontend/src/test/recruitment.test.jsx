@@ -432,7 +432,8 @@ Déposer le CV au Palais des Congrès avant le 15 mars 2030.`,
     values: {
       status: "published",
       title: "Assistant RH",
-      company_id: "c1",
+      company_id: null,
+      company_name: null,
       category_id: "k1",
       sector: "Hôtellerie et restauration",
       contract_type: "CDD",
@@ -457,4 +458,55 @@ test("une offre externe affiche ses instructions à la place de la candidature",
   expect(await screen.findByText("Déposer le CV au Palais des Congrès.", {}, wait)).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Comment postuler" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /POSTULER/ })).toBeNull();
+});
+
+test("sans entreprise, l'admin doit indiquer comment postuler ; l'entreprise citée est reprise", async () => {
+  login("admin");
+  open("/admin/jobs/import");
+  fireEvent.change(await screen.findByLabelText("Annonce à importer", {}, wait), {
+    target: { value: "EY is Hiring | Cybersecurity Professionals\nWe are looking for experts with 5+ years of experience.\n📍 Douala" },
+  });
+  click("Analyser l’annonce");
+  const offer = await screen.findByRole("region", { name: "Offre 1 : Cybersecurity Professionals" }, wait);
+  expect(within(offer).getByLabelText("Nom de l’entreprise affiché (facultatif)")).toHaveValue("EY");
+  expect(within(offer).getByLabelText("Entreprise")).toHaveValue("");
+  fireEvent.click(within(offer).getByRole("button", { name: "Publier l’offre" }));
+  expect(await within(offer).findByText(/Sans entreprise, indique comment postuler/)).toBeInTheDocument();
+  expect(writes("jobs")).toHaveLength(0);
+  fireEvent.change(within(offer).getByLabelText("Comment postuler (offre externe, facultatif)"), {
+    target: { value: "Écrire à rh@example.com" },
+  });
+  fireEvent.click(within(offer).getByRole("button", { name: "Publier l’offre" }));
+  await waitFor(() => expect(writes("jobs")).toHaveLength(1));
+  expect(writes("jobs")[0].values).toMatchObject({ company_id: null, company_name: "EY", city: "Douala" });
+});
+
+test("un lien seul explique qu'il faut coller le texte de la publication", async () => {
+  login("admin");
+  open("/admin/jobs/import");
+  fireEvent.change(await screen.findByLabelText("Annonce à importer", {}, wait), {
+    target: { value: "https://www.linkedin.com/posts/offre-123" },
+  });
+  click("Analyser l’annonce");
+  expect(await screen.findByText(/Un lien seul ne peut pas être lu/, {}, wait)).toBeInTheDocument();
+});
+
+test("une offre sans fiche entreprise affiche son nom et son image", async () => {
+  tables.jobs = [
+    {
+      ...job,
+      company_id: null,
+      company: null,
+      company_name: "EY",
+      application_url: "https://example.com/postuler",
+      image_url: "https://p.supabase.co/storage/v1/object/public/job-images/u1/a.png",
+    },
+  ];
+  open(`/jobs/${job.slug}`);
+  expect(await screen.findByRole("img", { name: "Visuel de l’annonce : UI/UX Designer" }, wait)).toHaveAttribute(
+    "src",
+    "https://p.supabase.co/storage/v1/object/public/job-images/u1/a.png",
+  );
+  expect(screen.getByText(/^EY · Douala/)).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "EY" })).toBeNull();
 });

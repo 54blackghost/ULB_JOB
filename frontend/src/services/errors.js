@@ -18,6 +18,9 @@ export const errorMessage = (error) => {
   if (error instanceof UserError) return error.message;
   console.error(error);
   if (messages[error?.code]) return messages[error.code];
+  // Espace de stockage absent : un fichier SQL n'a pas encore été exécuté dans Supabase.
+  if (/bucket not found/i.test(error?.message ?? ""))
+    return "L’envoi de fichiers n’est pas encore configuré sur le serveur. Réessaie plus tard.";
   // Les règles métier de la base (triggers) renvoient déjà un message en français.
   if (error?.code === "P0001") return error.message;
   if (error?.code === "42501")

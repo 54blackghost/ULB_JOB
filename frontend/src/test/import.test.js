@@ -14,7 +14,8 @@ const categories = [
   { id: "k-stage", name: "Stage" },
 ];
 const today = new Date("2026-12-20T10:00:00Z");
-const parse = (text) => parseAnnouncement(text, { categories, today });
+const companies = [{ id: "c1", name: "KOLA technologies" }];
+const parse = (text) => parseAnnouncement(text, { categories, companies, today });
 
 // L'annonce réelle fournie pour concevoir l'outil.
 const fne = `🌟 OFFRE D'EMPLOI 🌟
@@ -111,9 +112,14 @@ test("les instructions de candidature et les descriptions sont reprises sans ém
   expect(rh.description.length).toBeGreaterThanOrEqual(20);
 });
 
-test("seul le contrat deviné est signalé dans l'annonce FNE", () => {
-  for (const { warnings } of parse(fne))
-    expect(warnings).toEqual(["Type de contrat absent de l’annonce : CDI par défaut, à vérifier."]);
+test("dans l'annonce FNE, seuls le contrat et l'entreprise sont signalés", () => {
+  for (const { warnings, values } of parse(fne)) {
+    expect(warnings).toEqual([
+      "Type de contrat absent de l’annonce : CDI par défaut, à vérifier.",
+      "Entreprise non citée : l’offre affichera « Entreprise non communiquée ».",
+    ]);
+    expect(values).toMatchObject({ company_id: "", company_name: null, is_urgent: false });
+  }
 });
 
 test("une annonce simple, sans liste de postes, donne une offre", () => {
@@ -126,6 +132,7 @@ Salaire : 150 000 - 200 000 FCFA
 Missions :
 - Tenir la comptabilité
 - Préparer les déclarations
+Entreprise : Kola Technologies
 Envoyer CV et lettre à recrutement@kola.cm avant le 15/01/2027`);
   expect(offer.warnings).toEqual([]);
   expect(offer.values).toMatchObject({
@@ -141,6 +148,8 @@ Envoyer CV et lettre à recrutement@kola.cm avant le 15/01/2027`);
     deadline: "2027-01-15",
     sector: "Comptabilité et gestion",
     is_urgent: true,
+    company_id: "c1",
+    company_name: null,
   });
   expect(offer.values.apply_instructions).toMatch(/^Envoyer CV/);
 });
@@ -149,7 +158,11 @@ test("un stage va dans la catégorie Stage, et ce qui manque est signalé", () =
   const [offer] = parse("👤 02 STAGIAIRES EN MARKETING\nDurée : 3 mois");
   expect(offer.values).toMatchObject({ title: "Stagiaires en Marketing", contract_type: "Stage", category_id: "k-stage" });
   expect(offer.values.description).toContain("2 postes à pourvoir");
-  expect(offer.warnings).toEqual(["Ville introuvable : saisis-la."]);
+  expect(offer.warnings).toEqual([
+    "Ville introuvable : saisis-la.",
+    "Pays absent de l’annonce : Cameroun par défaut, à vérifier.",
+    "Entreprise non citée : l’offre affichera « Entreprise non communiquée ».",
+  ]);
   expect(parse("   \n  ")).toEqual([]);
 });
 
@@ -164,4 +177,81 @@ test("les petites règles de lecture", () => {
   expect(experienceLevel("06 ans")).toBe("5 à 10 ans");
   expect(latestDate("avant le 3 janvier", today)).toBe("2027-01-03");
   expect(latestDate("31/02/2027", today)).toBeNull();
+});
+
+// Publication LinkedIn en anglais (adresses remplacées par des exemples).
+const ey = `EY is Hiring | Cybersecurity Professionals
+
+We’re urgently looking for Cybersecurity professionals with 5+ years of experience I n the Information Security (InfoSec) domain.
+
+*Key requirements:*
+* Hands-on experience in conducting Information Security assessments and audits.
+* Strong hands-on experience with *ISO 27001, ISMS, NIST* and other relevant security frameworks and standards.
+* Practical exposure to compliance, risk assessments, and security governance.
+
+If you or someone in your network fits the requirement, we’d love to connect!
+
+Feel free to reach out to us - recruteur.un@example.com
+recruteur.deux@example.com`;
+
+test("une publication anglaise « X is Hiring » donne l'entreprise, le poste et les exigences", () => {
+  const [offer] = parse(ey);
+  expect(offer.values).toMatchObject({
+    title: "Cybersecurity Professionals",
+    company_id: "",
+    company_name: "EY",
+    sector: "Informatique et numérique",
+    experience_level: "5 à 10 ans",
+    contact_email: "recruteur.un@example.com",
+    is_urgent: true,
+    requirements: [
+      "Hands-on experience in conducting Information Security assessments and audits.",
+      "Strong hands-on experience with ISO 27001, ISMS, NIST and other relevant security frameworks and standards.",
+      "Practical exposure to compliance, risk assessments, and security governance.",
+    ],
+  });
+  expect(offer.values.apply_instructions).toBe(
+    "Feel free to reach out to us - recruteur.un@example.com\nrecruteur.deux@example.com",
+  );
+  expect(offer.values.description).toContain("We’re urgently looking for Cybersecurity professionals");
+  expect(offer.values.description).not.toMatch(/\*|reach out/);
+  expect(offer.warnings).toEqual([
+    "Intitulé déduit de la phrase d’accroche : vérifie-le.",
+    "Ville introuvable : saisis-la.",
+    "Pays absent de l’annonce : Cameroun par défaut, à vérifier.",
+    "Type de contrat absent de l’annonce : CDI par défaut, à vérifier.",
+    "« EY » n’est pas dans tes entreprises : son nom sera affiché seul, sans fiche.",
+  ]);
+});
+
+// Texte public de la publication LinkedIn du PAM (WFP).
+const wfp = `Are you a Microsoft 365 specialist who enjoys solving problems and helping people work better together?
+
+Join WFP's Technology Division and help keep the digital tools our colleagues rely on every day running smoothly, securely and effectively. 
+
+💼 Consultant | Level I
+📍 Remote
+🔗 Apply by January 19, 2027: https://lnkd.in/eUX4pjuu`;
+
+test("une accroche « Are you a… ? » donne un poste à distance avec son lien et sa date", () => {
+  const [offer] = parse(wfp);
+  expect(offer.values).toMatchObject({
+    title: "Microsoft 365 specialist",
+    company_name: "WFP",
+    sector: "Informatique et numérique",
+    contract_type: "Mission",
+    category_id: "k-emploi",
+    location_type: "À distance",
+    city: "À distance",
+    deadline: "2027-01-19",
+    application_url: "https://lnkd.in/eUX4pjuu",
+    apply_instructions: "Apply by January 19, 2027: https://lnkd.in/eUX4pjuu",
+    experience_level: null,
+    short_description: "Microsoft 365 specialist en télétravail",
+  });
+  expect(offer.values.description).toMatch(/^Are you a Microsoft 365 specialist/);
+});
+
+test("un lien seul n'est pas lisible : il faut coller le texte", () => {
+  expect(parse("https://www.linkedin.com/posts/are-you-a-microsoft-365-specialist-share-7541770522150342656")).toEqual([]);
 });
