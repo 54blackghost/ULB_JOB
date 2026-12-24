@@ -50,6 +50,7 @@ const MyApplications = page(candidate, "MyApplications");
 const SavedJobs = page(candidate, "SavedJobs");
 const AdminJobs = page(adminJobs, "AdminJobs");
 const AdminJobForm = page(adminJobs, "AdminJobForm");
+const AdminImport = lazy(() => import("./components/admin/admin-import"));
 const AdminCategories = page(directory, "AdminCategories");
 const AdminCompanies = page(directory, "AdminCompanies");
 const AdminNewsletter = page(inbox, "AdminNewsletter");
@@ -116,6 +117,7 @@ function App() {
             <Route index element={<Dashboard />} />
             <Route path="jobs" element={<AdminJobs />} />
             <Route path="jobs/new" element={<AdminJobForm key="new" />} />
+            <Route path="jobs/import" element={<AdminImport />} />
             <Route path="jobs/:id/edit" element={<AdminJobForm key="edit" />} />
             <Route path="categories" element={<AdminCategories />} />
             <Route path="companies" element={<AdminCompanies />} />

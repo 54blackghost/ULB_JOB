@@ -26,7 +26,7 @@ const premiumModes = {
   premium: "Toujours Premium",
 };
 
-const jobFields = ({ companies, categories, editing, admin, threshold }) =>
+export const jobFields = ({ companies, categories, editing, admin, threshold }) =>
   [
     { name: "title", label: "Intitulé du poste", required: true, minLength: 3, maxLength: 160 },
     // L'entreprise d'une offre ne change plus après sa création.
@@ -48,7 +48,8 @@ const jobFields = ({ companies, categories, editing, admin, threshold }) =>
       name: "sector",
       label: "Domaine d’activité",
       options: same(sectors),
-      empty: "Non précisé",
+      required: true,
+      empty: "Choisir…",
       hint: "Les abonnés de ce domaine sont prévenus à la publication.",
     },
     { name: "contract_type", label: "Type de contrat", options: same(contracts) },
@@ -65,7 +66,7 @@ const jobFields = ({ companies, categories, editing, admin, threshold }) =>
       min: 0,
       step: "any",
       hint: threshold
-        ? `À partir de ${price(threshold)}, l’offre devient Premium : seuls les abonnés Pro la voient en entier et peuvent postuler.`
+        ? `À partir de ${price(threshold)}, l’offre devient Premium : elle s’ouvre aux abonnés Pro et aux abonnés Starter de ce domaine.`
         : undefined,
     },
     { name: "currency", label: "Devise", options: same(currencies) },
@@ -76,6 +77,14 @@ const jobFields = ({ companies, categories, editing, admin, threshold }) =>
       label: "Lien externe de candidature (facultatif)",
       type: "url",
       hint: "Laisse vide pour recevoir les candidatures sur ULB JOB.",
+    },
+    {
+      name: "apply_instructions",
+      label: "Comment postuler (offre externe, facultatif)",
+      type: "textarea",
+      rows: 4,
+      maxLength: 3000,
+      hint: "Rempli, ce texte remplace la candidature sur ULB JOB : dépôt de dossier, email, adresse…",
     },
     {
       name: "short_description",
@@ -109,7 +118,7 @@ const jobFields = ({ companies, categories, editing, admin, threshold }) =>
     admin && { name: "premium_mode", label: "Classement Premium", options: premiumModes },
   ].filter(Boolean);
 
-const validate = (values, status) => {
+export const validateJob = (values, status) => {
   if (values.salary_min !== null && values.salary_max !== null && values.salary_max < values.salary_min)
     return "Le salaire maximum doit être supérieur ou égal au minimum.";
   if (status === "published" && values.deadline && values.deadline < todayIso())
@@ -149,7 +158,7 @@ export const JobEditor = ({ companies, admin = false, backTo }) => {
           fields={jobFields({ companies, categories: list, editing: !!id, admin, threshold })}
           initial={initial}
           actions={actionsFor(initial)}
-          validate={validate}
+          validate={validateJob}
           onCancel={() => navigate(backTo)}
           onSubmit={async (values, status) => {
             const saved = await saveJob({ ...values, status }, id);

@@ -15,7 +15,7 @@ const LockedJobCard = ({ job }) => (
     <h3>
       <Link to={`/jobs/${job.slug}`}>{job.title}</Link>
     </h3>
-    <p className="mt-1 text-xs text-muted-foreground">Entreprise visible avec Pro</p>
+    <p className="mt-1 text-xs text-muted-foreground">Entreprise visible avec un abonnement</p>
     <div className="job-meta mt-4">
       <MapPin />
       {job.city}, {job.country}
@@ -40,11 +40,11 @@ export const LockedJobs = ({ filters, size = 3 }) => {
             {total} offre{total > 1 ? "s" : ""} Premium
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Les plus grosses offres, réservées aux abonnés Pro.
+            Pro les ouvre toutes. Starter ouvre celles de ton domaine.
           </p>
         </div>
         <Button asChild>
-          <Link to="/pricing">Passer au Pro</Link>
+          <Link to="/pricing">Voir les formules</Link>
         </Button>
       </div>
       <div className="job-grid">
@@ -56,7 +56,7 @@ export const LockedJobs = ({ filters, size = 3 }) => {
   );
 };
 
-/** Page d'une offre Premium pour une personne sans abonnement Pro. */
+/** Page d'une offre Premium pour une personne dont la formule ne l’ouvre pas. */
 export const LockedJobDetail = ({ job }) => (
   <>
     <section className="page-title">
@@ -79,12 +79,13 @@ export const LockedJobDetail = ({ job }) => (
     <div className="page-width section">
       <div className="mx-auto max-w-lg text-center">
         <Lock className="mx-auto size-10 text-muted-foreground" aria-hidden />
-        <h2 className="mt-5 text-xl font-extrabold">Cette offre est réservée aux abonnés Pro</h2>
+        <h2 className="mt-5 text-xl font-extrabold">Cette offre est réservée aux abonnés</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Avec Pro, tu vois l’entreprise et la description complète, et tu peux postuler.
+          Pro ouvre toutes les offres Premium, Starter celles de ton domaine. Tu vois alors
+          l’entreprise et la description complète, et tu peux postuler.
         </p>
         <Button asChild className="mt-6 h-11">
-          <Link to="/pricing">Passer au Pro</Link>
+          <Link to="/pricing">Voir les formules</Link>
         </Button>
       </div>
     </div>

@@ -47,6 +47,7 @@ const job = {
   city: "Douala",
   location_type: "Hybride",
   contract_type: "CDI",
+  sector: "Informatique et numérique",
   salary_min: 300000,
   salary_max: null,
   currency: "XAF",
@@ -218,7 +219,7 @@ test("une offre favorite devenue indisponible reste retirable", async () => {
   login("candidate");
   tables.saved_jobs = [{ job_id: "j9", job: null }];
   open("/account/saved");
-  expect(await screen.findByText("Cette offre n’est plus visible : elle est fermée ou réservée aux abonnés Pro.", {}, wait)).toBeInTheDocument();
+  expect(await screen.findByText("Cette offre n’est plus visible : elle est fermée ou réservée aux abonnés.", {}, wait)).toBeInTheDocument();
   click("Retirer des favoris");
   await waitFor(() =>
     expect(writes("saved_jobs")[0]).toMatchObject({ kind: "delete", filters: { job_id: "j9" } }),
@@ -253,6 +254,7 @@ test("un recruteur sans entreprise est invité à en créer une", async () => {
 const fillJob = () => {
   type("Intitulé du poste *", "Développeur React");
   type("Catégorie *", "k1");
+  type("Domaine d’activité *", "Informatique et numérique");
   type("Ville *", "Douala");
   type("Description courte *", "Rejoins notre équipe web.");
   type("Description complète *", "Tu développes nos applications web.");
@@ -396,4 +398,63 @@ test("un admin met une offre à la une, la suspend et vérifie une entreprise", 
   open("/admin/companies");
   fireEvent.click(await screen.findByRole("button", { name: "Vérifier" }, wait));
   await waitFor(() => expect(writes("companies")[0].values).toEqual({ is_verified: true }));
+});
+
+test("un admin colle une annonce, vérifie chaque poste et le publie", async () => {
+  login("admin");
+  open("/admin/jobs/import");
+  fireEvent.change(await screen.findByLabelText("Annonce à importer", {}, wait), {
+    target: {
+      value: `🌟 OFFRE D'EMPLOI 🌟
+📍 Yaoundé, Centre Ville
+Secteur d'activité : Hôtellerie
+👤 01 ASSISTANT RH
+💼 Expérience : 03-05 ans
+💰 Salaire : 250.000f
+👤 01 RÉCEPTIONNISTE
+➕ S'exprimer en plusieurs langues
+📩 Candidature :
+Déposer le CV au Palais des Congrès avant le 15 mars 2030.`,
+    },
+  });
+  click("Analyser l’annonce");
+  const first = await screen.findByRole("region", { name: "Offre 1 : Assistant RH" }, wait);
+  const second = screen.getByRole("region", { name: "Offre 2 : Réceptionniste" });
+  expect(within(first).getByText(/CDI par défaut/)).toBeInTheDocument();
+  expect(writes("jobs")).toHaveLength(0);
+
+  // L'admin corrige le contrat avant de publier.
+  fireEvent.change(within(first).getByLabelText("Type de contrat"), { target: { value: "CDD" } });
+  fireEvent.click(within(first).getByRole("button", { name: "Publier l’offre" }));
+  await waitFor(() => expect(writes("jobs")).toHaveLength(1));
+  expect(writes("jobs")[0]).toMatchObject({
+    kind: "insert",
+    values: {
+      status: "published",
+      title: "Assistant RH",
+      company_id: "c1",
+      category_id: "k1",
+      sector: "Hôtellerie et restauration",
+      contract_type: "CDD",
+      city: "Yaoundé",
+      salary_min: 250000,
+      deadline: "2030-03-15",
+      requirements: ["Expérience : 03-05 ans"],
+      apply_instructions: "Candidature :\nDéposer le CV au Palais des Congrès avant le 15 mars 2030.",
+    },
+  });
+  expect(await screen.findByText(/publiée\./, {}, wait)).toBeInTheDocument();
+
+  fireEvent.click(within(second).getByRole("button", { name: "Ignorer cette offre" }));
+  expect(screen.queryByRole("region", { name: /Réceptionniste/ })).toBeNull();
+  expect(writes("jobs")).toHaveLength(1);
+});
+
+test("une offre externe affiche ses instructions à la place de la candidature", async () => {
+  login("candidate");
+  tables.jobs = [{ ...job, apply_instructions: "Déposer le CV au Palais des Congrès." }];
+  open(`/jobs/${job.slug}`);
+  expect(await screen.findByText("Déposer le CV au Palais des Congrès.", {}, wait)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Comment postuler" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /POSTULER/ })).toBeNull();
 });

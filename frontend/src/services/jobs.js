@@ -34,6 +34,7 @@ export const toJob = (row) => ({
   salaryMax: row.salary_max,
   currency: row.currency,
   applicationUrl: row.application_url,
+  applyInstructions: row.apply_instructions ?? null,
   contactEmail: row.contact_email,
   deadline: row.deadline,
   status: row.status,
@@ -135,7 +136,7 @@ export const usePublicJobs = (filters, number, size) => {
 
 /**
  * Aperçu des offres Premium que le visiteur ne peut pas ouvrir : titre, lieu et contrat.
- * La base ne transmet rien d'autre, et renvoie une liste vide aux abonnés Pro.
+ * La base ne transmet rien d'autre, et renvoie seulement les offres que la formule n'ouvre pas.
  */
 export const useLockedJobs = (filters = {}, size = 3, enabled = true) => {
   const { user, ready } = useAuth();

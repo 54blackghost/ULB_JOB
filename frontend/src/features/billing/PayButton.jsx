@@ -6,7 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import { startCheckout } from "../../services/billing";
 import { errorMessage } from "../../services/errors";
 
-/** Ouvre la page de paiement SasPay. Un visiteur est d'abord invité à se connecter. */
+/** Ouvre la page de paiement du prestataire. Un visiteur est d'abord invité à se connecter. */
 export const PayButton = ({ product, children, ...props }) => {
   const { user, ready } = useAuth();
   const { pathname, search } = useLocation();

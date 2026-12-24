@@ -106,6 +106,7 @@ export const EntityForm = ({
   onCancel,
   validate,
   actions = saveOnly,
+  cancelLabel = "Annuler",
   children,
 }) => {
   const action = useRef(actions[0].value);
@@ -160,7 +161,7 @@ export const EntityForm = ({
         ))}
         {onCancel && (
           <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
-            Annuler
+            {cancelLabel}
           </Button>
         )}
       </div>
