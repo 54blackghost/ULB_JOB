@@ -1,8 +1,8 @@
 // @vitest-environment node
-// Teste la vraie Edge Function avec un faux SasPay et une fausse base : aucun appel réseau.
+// Teste la vraie Edge Function avec de faux prestataires et une fausse base : aucun appel réseau.
 import { createHmac } from "node:crypto";
 import { beforeEach, expect, test, vi } from "vitest";
-import { createHandler } from "../../../supabase/functions/saspay/index.ts";
+import { createHandler } from "../../../supabase/functions/payments/index.ts";
 
 const env = {
   SUPABASE_URL: "https://db.test",
@@ -11,9 +11,11 @@ const env = {
   SASPAY_SECRET_KEY: "sk_test",
   SASPAY_WEBHOOK_SECRET: "whsec",
   SITE_URL: "https://ulb.test/",
+  NOTCHPAY_PUBLIC_KEY: "pk_test_1",
+  NOTCHPAY_WEBHOOK_HASH: "hsk_test_1",
 };
 const paymentId = "11111111-1111-4111-8111-111111111111";
-let payment, session, requests, settled, down;
+let payment, session, requests, settled, down, notch;
 
 const fetcher = async (url, { method, headers, body } = {}) => {
   const path = url.replace(/^https:\/\/[^/]+/, "");
@@ -33,6 +35,9 @@ const fetcher = async (url, { method, headers, body } = {}) => {
   }
   if (path.startsWith("/rest/v1/payments")) return json([payment]);
   if (down) return json({ success: false, error: { message: "panne" } }, 500);
+  if (url === "https://api.notchpay.co/payments")
+    return json({ transaction: { reference: "trx.1" }, authorization_url: "https://pay.notchpay.co/trx.1" }, 201);
+  if (url.startsWith("https://api.notchpay.co/payments/")) return json({ transaction: notch }, 202);
   if (path.endsWith("/status/"))
     return json({ status: session.status, transaction_reference: "REF1" });
   if (path === "/api/v1/checkout-sessions/")
@@ -42,7 +47,7 @@ const fetcher = async (url, { method, headers, body } = {}) => {
 const handler = createHandler((name) => env[name], fetcher);
 const post = (body, headers = { Authorization: "Bearer jwt" }) =>
   handler(
-    new Request("https://f.test/saspay", {
+    new Request("https://f.test/payments", {
       method: "POST",
       headers,
       body: typeof body === "string" ? body : JSON.stringify(body),
@@ -57,6 +62,8 @@ const webhook = (event, { secret = "whsec", age = 0, tamper = "" } = {}) => {
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
+  Object.assign(env, { PAYMENT_PROVIDER: "saspay", NOTCHPAY_PUBLIC_KEY: "pk_test_1" });
+  notch = { reference: "trx.1", amount: 5000, currency: "XAF", status: "pending" };
   requests = [];
   settled = [];
   down = false;
@@ -150,4 +157,95 @@ test("une panne donne un message neutre, sans détail technique", async () => {
   const response = await post({ action: "checkout", product: "starter" });
   expect(response.status).toBe(502);
   expect(JSON.stringify(await response.json())).not.toMatch(/sk_test|panne|SasPay \(/);
+});
+
+// ---------------------------------------------------------------- Notch Pay (tests)
+
+const useNotch = (reference = "notchpay:trx.1") => {
+  env.PAYMENT_PROVIDER = "notchpay";
+  payment.provider_session_id = reference;
+};
+const check = async () => (await post({ action: "status", payment_id: paymentId })).json();
+const notchHook = (secret = "hsk_test_1", event = { type: "payment.complete" }) => {
+  const body = JSON.stringify(event);
+  return post(body, { "X-Notch-Signature": createHmac("sha256", secret).update(body).digest("hex") });
+};
+
+test("Notch Pay : ouvre la page de test au prix de la base et garde la référence", async () => {
+  useNotch(null);
+  expect(await (await post({ action: "checkout", product: "starter", amount: 1 })).json()).toEqual({
+    payment_id: paymentId,
+    checkout_url: "https://pay.notchpay.co/trx.1",
+  });
+  const call = requests.find((r) => r.url === "https://api.notchpay.co/payments");
+  expect(call.headers.Authorization).toBe("pk_test_1");
+  expect(call.data).toMatchObject({
+    amount: 5000,
+    currency: "XAF",
+    customer: { name: "Awa", email: "a@x.co" },
+    callback: `https://ulb.test/payment?id=${paymentId}`,
+  });
+  expect(call.data.reference).toMatch(new RegExp(`^${paymentId}-`));
+  expect(requests.find((r) => r.path.endsWith("attach_checkout")).data.session_id).toBe("notchpay:trx.1");
+  expect(requests.some((r) => r.url.includes("saspay"))).toBe(false);
+});
+
+test("Notch Pay : seul un statut « complete » valide l'achat", async () => {
+  useNotch();
+  for (const status of ["pending", "processing"]) {
+    notch.status = status;
+    expect(await check()).toEqual({ status: "pending" });
+  }
+  expect(settled).toEqual([]);
+  for (const status of ["failed", "canceled", "expired"]) {
+    notch.status = status;
+    expect(await check()).toEqual({ status: "failed" });
+  }
+  settled = [];
+  notch.status = "complete";
+  expect(await check()).toEqual({ status: "paid" });
+  expect(settled).toEqual([
+    { payment: paymentId, outcome: "paid", paid_amount: 5000, paid_currency: "XAF", reference: "notchpay:trx.1" },
+  ]);
+  settled = [];
+  notch.reference = "trx.autre";
+  expect((await post({ action: "status", payment_id: paymentId })).status).toBe(502);
+  expect(settled).toEqual([]);
+});
+
+test("Notch Pay : une clé réelle est refusée, et un réglage absent bloque le paiement", async () => {
+  useNotch(null);
+  env.NOTCHPAY_PUBLIC_KEY = "pk.reelle";
+  expect((await post({ action: "checkout", product: "starter" })).status).toBe(502);
+  for (const value of ["", "autre"]) {
+    env.PAYMENT_PROVIDER = value;
+    expect((await post({ action: "checkout", product: "starter" })).status).toBe(502);
+  }
+  expect(requests.some((r) => /notchpay|saspay/.test(r.url))).toBe(false);
+});
+
+test("Notch Pay : webhook signé et vérifié", async () => {
+  useNotch();
+  notch.status = "complete";
+  expect((await notchHook("faux")).status).toBe(401);
+  expect((await webhook("transaction.success")).status).toBe(401);
+  await notchHook("hsk_test_1", { type: "payment.failed" });
+  expect(settled).toEqual([]);
+  expect((await notchHook()).status).toBe(200);
+  expect(settled).toHaveLength(1);
+});
+
+test("en production, un achat de test ne peut plus être validé", async () => {
+  useNotch();
+  notch.status = "complete";
+  env.PAYMENT_PROVIDER = "saspay";
+  expect((await notchHook()).status).toBe(401);
+  expect((await webhook("transaction.success")).status).toBe(200);
+  expect(settled).toEqual([]);
+  expect(await check()).toEqual({ status: "failed" });
+  // L'ancienne page de test est abandonnée au profit d'une vraie page SasPay.
+  const { checkout_url } = await (await post({ action: "checkout", product: "starter" })).json();
+  expect(checkout_url).toBe("https://pay.saspay.me/x");
+  expect(settled.every((s) => s.outcome === "failed")).toBe(true);
+  expect(requests.some((r) => r.url.includes("notchpay"))).toBe(false);
 });

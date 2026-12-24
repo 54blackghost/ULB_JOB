@@ -23,7 +23,8 @@ const plans = [
     text: "Pour suivre ton domaine de près.",
     features: [
       "Tout ce qui est dans Free",
-      "Une alerte en direct à chaque nouvelle offre de base de ton domaine",
+      "Les offres Premium de ton domaine uniquement",
+      "Une alerte en direct à chaque nouvelle offre de ton domaine",
     ],
   },
   {
@@ -127,8 +128,9 @@ export const PricingPage = () => {
                 </Button>
               </section>
               <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-                Ton domaine correspond au domaine d’activité et aux compétences de ton profil. Le
-                paiement se fait sur la page de notre prestataire SasPay. Les formules sont
+                Avec Starter, ton domaine est le domaine d’activité de ton profil au moment de
+                l’achat. Tu peux en changer au renouvellement suivant. Le paiement se fait sur la
+                page sécurisée de notre prestataire. Les formules sont
                 réservées aux comptes candidats. Voir les{" "}
                 <Link className="underline" to="/terms">
                   conditions d’utilisation

@@ -148,6 +148,24 @@ export const ApplyPanel = ({ job }) => {
     );
 
   const external = safeExternalUrl(job.applicationUrl);
+  if (job.applyInstructions)
+    return (
+      <div className="rounded-lg bg-muted p-4 text-sm">
+        <h3 className="mb-2 font-extrabold">Comment postuler</h3>
+        <p className="break-words whitespace-pre-line">{job.applyInstructions}</p>
+        {external && (
+          <Button className="mt-4 h-11 w-full" asChild>
+            <a href={external} target="_blank" rel="noopener noreferrer">
+              Ouvrir le lien de candidature
+              <ArrowUpRight />
+            </a>
+          </Button>
+        )}
+        <p className="mt-3 text-xs text-muted-foreground">
+          Cette offre ne se postule pas sur ULB JOB : suis les instructions du recruteur.
+        </p>
+      </div>
+    );
   if (external)
     return (
       <>

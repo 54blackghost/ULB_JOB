@@ -1,15 +1,23 @@
 import { Link } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { ClipboardPaste, Plus } from "lucide-react";
 import { Button } from "../../components/ui/button";
 
 export const AddButton = () => {
   return (
-    <Button asChild>
-      <Link to="/admin/jobs/new">
-        <Plus />
-        Ajouter une offre
-      </Link>
-    </Button>
+    <div className="flex flex-wrap gap-2">
+      <Button asChild variant="outline">
+        <Link to="/admin/jobs/import">
+          <ClipboardPaste />
+          Importer une annonce
+        </Link>
+      </Button>
+      <Button asChild>
+        <Link to="/admin/jobs/new">
+          <Plus />
+          Ajouter une offre
+        </Link>
+      </Button>
+    </div>
   );
 }
 

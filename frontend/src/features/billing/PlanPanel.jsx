@@ -14,7 +14,7 @@ import { displayDate } from "../jobs/store";
 
 const texts = {
   free: "Tu vois les offres de base. Les alertes et les offres Premium demandent un abonnement.",
-  starter: "Tu reçois en direct les nouvelles offres de base de ton domaine.",
+  starter: "Tu vois les offres Premium de ton domaine et tu reçois ses nouvelles offres en direct.",
   pro: "Tu as accès à toutes les offres Premium, à la création de CV et à l’accompagnement.",
 };
 
@@ -61,13 +61,19 @@ export const PlanPanel = ({ userId }) => {
     <section className="border-t border-border pt-8">
       <h2 className="mb-4 font-extrabold">Ma formule</h2>
       <QueryState query={billing}>
-        {({ plan, ends_at }) => (
+        {({ plan, ends_at, sector }) => (
           <div className="rounded-lg bg-muted p-5">
             <p className="text-lg font-extrabold">{planLabels[plan]}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {texts[plan]}
               {ends_at && ` Valable jusqu’au ${displayDate(ends_at)}.`}
             </p>
+            {plan === "starter" && sector && (
+              <p className="mt-2 text-sm">
+                Domaine de ton abonnement : <strong>{sector}</strong>. Pour en changer, modifie ton
+                profil avant le prochain renouvellement.
+              </p>
+            )}
             {plan !== "free" && (
               <p className="mt-2 text-sm">
                 Tes alertes suivent ton domaine d’activité et tes compétences.{" "}

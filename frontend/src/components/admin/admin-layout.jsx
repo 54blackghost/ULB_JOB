@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   BriefcaseBusiness,
   Plus,
+  ClipboardPaste,
   Tags,
   Building2,
   CreditCard,
@@ -38,6 +39,10 @@ export const AdminLayout = ({ children, title, action }) => {
           <NavLink to="/admin/jobs/new" end>
             <Plus size={17} />
             Ajouter une offre
+          </NavLink>
+          <NavLink to="/admin/jobs/import" end>
+            <ClipboardPaste size={17} />
+            Importer une annonce
           </NavLink>
           <NavLink to="/admin/categories" end>
             <Tags size={17} />

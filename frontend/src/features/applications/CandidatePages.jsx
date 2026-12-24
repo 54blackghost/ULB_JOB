@@ -103,6 +103,7 @@ export const MyApplications = () => {
                     {a.status === "withdrawn" &&
                       a.job &&
                       !a.job.application_url &&
+                      !a.job.apply_instructions &&
                       effectiveStatus(a.job) === "published" && (
                         <Button
                           variant="outline"
@@ -154,7 +155,7 @@ export const SavedJobs = () => {
                   {job ? (
                     <JobCard job={job} />
                   ) : (
-                    <p className="job-card text-sm">Cette offre n’est plus visible : elle est fermée ou réservée aux abonnés Pro.</p>
+                    <p className="job-card text-sm">Cette offre n’est plus visible : elle est fermée ou réservée aux abonnés.</p>
                   )}
                   <Button variant="ghost" size="sm" className="mt-2" onClick={() => void remove(jobId)}>
                     Retirer des favoris

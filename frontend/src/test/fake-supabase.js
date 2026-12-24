@@ -59,6 +59,7 @@ const defaults = {
     data: {
       plan: "free",
       ends_at: null,
+      sector: null,
       cv_credits: 0,
       coaching_total: 0,
       coaching_used: 0,

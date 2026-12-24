@@ -51,7 +51,7 @@ export const AdminPayments = () => {
                 <th>Montant</th>
                 <th>Statut</th>
                 <th>Date</th>
-                <th>Référence SasPay</th>
+                <th>Référence du prestataire</th>
               </tr>
             </thead>
             <tbody>

@@ -30,7 +30,7 @@ export const fetchMyApplications = async (userId) =>
     await supabase
       .from("applications")
       .select(
-        "*, job:jobs(title, slug, status, deadline, application_url, company:companies(name, logo_url))",
+        "*, job:jobs(title, slug, status, deadline, application_url, apply_instructions, company:companies(name, logo_url))",
       )
       .eq("candidate_id", userId)
       .order("created_at", { ascending: false }),

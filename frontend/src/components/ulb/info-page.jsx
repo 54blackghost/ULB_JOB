@@ -47,7 +47,7 @@ const content = {
       ],
       [
         "Offres Premium et accompagnement",
-        "Les offres Premium sont choisies selon leur salaire ou par l’équipe ULB JOB. La formule Pro comprend jusqu’à 10 heures d’accompagnement par mois, non reportables. Aucune formule ne garantit un entretien ou une embauche.",
+        "Les offres Premium sont choisies selon leur salaire ou par l’équipe ULB JOB. Pro les ouvre toutes. Starter ouvre celles du domaine d’activité indiqué dans ton profil au moment de l’achat. La formule Pro comprend jusqu’à 10 heures d’accompagnement par mois, non reportables. Aucune formule ne garantit un entretien ou une embauche.",
       ],
       [
         "Candidatures",

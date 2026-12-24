@@ -73,7 +73,7 @@ test("les tarifs viennent de la base et un visiteur doit se connecter pour payer
 });
 
 test("un achat refusé affiche le message du serveur", async () => {
-  results.saspay = {
+  results.payments = {
     data: null,
     error: { context: Response.json({ error: "Les formules sont réservées aux comptes candidats." }) },
   };
@@ -82,11 +82,11 @@ test("un achat refusé affiche le message du serveur", async () => {
   expect(
     await screen.findByText("Les formules sont réservées aux comptes candidats.", {}, wait),
   ).toBeInTheDocument();
-  expect(called("saspay")[0].args.body).toEqual({ action: "checkout", product: "starter" });
+  expect(called("payments")[0].args.body).toEqual({ action: "checkout", product: "starter" });
 });
 
-test("une adresse de paiement étrangère à SasPay n'est jamais ouverte", async () => {
-  results.saspay = { data: { payment_id: paymentId, checkout_url: "https://pay.saspay.me.evil.co/x" } };
+test("une adresse de paiement étrangère aux prestataires n'est jamais ouverte", async () => {
+  results.payments = { data: { payment_id: paymentId, checkout_url: "https://pay.saspay.me.evil.co/x" } };
   open("/pricing");
   await choose("Pro");
   expect(
@@ -137,12 +137,12 @@ test("l'éditeur met l'aperçu à jour et enregistre", async () => {
 
 test("le retour de paiement attend la confirmation du serveur", async () => {
   tables.payments = [payment];
-  results.saspay = { data: { status: "pending" } };
-  open(`/payment?id=${paymentId}`);
+  results.payments = { data: { status: "pending" } };
+  open(`/payment?id=${paymentId}?reference=x`);
   expect(await screen.findByText("Paiement en cours de vérification", {}, wait)).toBeInTheDocument();
-  await waitFor(() => expect(called("saspay")).toHaveLength(1));
+  await waitFor(() => expect(called("payments")).toHaveLength(1));
   expect(screen.queryByText("Paiement confirmé")).toBeNull();
-  results.saspay = { data: { status: "paid" } };
+  results.payments = { data: { status: "paid" } };
   await waitFor(() => expect(screen.getByRole("button", { name: "Vérifier maintenant" })).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: "Vérifier maintenant" }));
   expect(await screen.findByText("Paiement confirmé", {}, wait)).toBeInTheDocument();
@@ -152,12 +152,19 @@ test("une offre Premium montre un aperçu verrouillé, sans entreprise ni descri
   results.get_locked_jobs = { data: [locked] };
   const view = open("/jobs");
   expect(await find("heading", "4 offres Premium")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Passer au Pro" })).toHaveAttribute("href", "/pricing");
+  expect(screen.getByRole("link", { name: "Voir les formules" })).toHaveAttribute("href", "/pricing");
   view.unmount();
   open("/jobs/directeur-1");
-  expect(await find("heading", "Cette offre est réservée aux abonnés Pro")).toBeInTheDocument();
+  expect(await find("heading", "Cette offre est réservée aux abonnés")).toBeInTheDocument();
   expect(called("get_locked_jobs").at(-1).args.job_slug).toBe("directeur-1");
   expect(screen.queryByText(/POSTULER/)).toBeNull();
+});
+
+test("Starter affiche le domaine fixé pour l'abonnement", async () => {
+  results.get_my_billing = billing({ plan: "starter", ends_at: "2027-01-20T10:00:00Z", sector: "Santé et social" });
+  results.get_my_dashboard = { data: { completion: 45, completion_details: {}, skills_count: 1 } };
+  open("/account");
+  expect(await screen.findByText("Santé et social", {}, wait)).toBeInTheDocument();
 });
 
 test("l'accompagnement est réservé à Pro et suit les heures restantes", async () => {
@@ -181,7 +188,7 @@ test("l'accompagnement est réservé à Pro et suit les heures restantes", async
 
 test("l'administration modifie les prix et voit les paiements", async () => {
   tables.user_roles = [{ role: "admin", is_suspended: false }];
-  tables.site_settings = [{ premium_salary_min: 300000 }];
+  tables.site_settings = [{ premium_salary_min: 150000 }];
   tables.payments = [{ ...payment, customer_email: "client@x.co" }];
   const view = open("/admin/payments");
   expect(await screen.findByText("client@x.co", {}, wait)).toBeInTheDocument();

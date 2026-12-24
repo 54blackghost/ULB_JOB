@@ -22,7 +22,7 @@ const Status = ({ icon: Icon, className, title, text, children }) => (
 const Result = ({ payment }) => {
   const queryClient = useQueryClient();
   const alreadyPaid = payment.status === "paid";
-  // Le serveur interroge SasPay : l'adresse de retour ne prouve rien à elle seule.
+  // Le serveur interroge le prestataire : l'adresse de retour ne prouve rien à elle seule.
   const query = useQuery({
     queryKey: ["payment-status", payment.id],
     queryFn: () => checkPayment(payment.id),
@@ -79,7 +79,7 @@ const Result = ({ payment }) => {
         icon={CircleX}
         className="text-destructive"
         title="Le paiement n’a pas abouti"
-        text="La page de paiement a expiré ou a été annulée. Tu peux recommencer."
+        text="Il a été refusé, annulé, ou la page a expiré. Tu peux recommencer."
       >
         <PayButton product={payment.product}>Recommencer</PayButton>
         <Button asChild variant="outline">
@@ -102,10 +102,11 @@ const Result = ({ payment }) => {
   );
 };
 
-/** Suivi d'un achat, ouvert au retour de SasPay ou depuis « Mon compte ». */
+/** Suivi d'un achat, ouvert au retour du prestataire ou depuis « Mon compte ». */
 export const PaymentPage = () => {
   const [params] = useSearchParams();
-  const id = params.get("id") ?? "";
+  // Certains prestataires collent leurs propres paramètres à la fin de l’adresse.
+  const id = (params.get("id") ?? "").slice(0, 36);
   const valid = /^[0-9a-f-]{36}$/i.test(id);
   const query = useQuery({
     queryKey: ["payments", id],

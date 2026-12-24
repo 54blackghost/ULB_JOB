@@ -37,9 +37,9 @@ export const useBilling = () => {
 
 // ---------------------------------------------------------------- paiement
 
-// L'Edge Function parle à SasPay : aucune clé de paiement n'existe dans le site.
-const callSaspay = async (body) => {
-  const { data, error } = await supabase.functions.invoke("saspay", { body });
+// L'Edge Function parle au prestataire (Notch Pay en test, SasPay en production) : aucune clé de paiement n'existe dans le site.
+const callPayments = async (body) => {
+  const { data, error } = await supabase.functions.invoke("payments", { body });
   if (!error) return data;
   const detail = await error.context?.json?.().catch(() => null);
   if (detail?.error) throw new UserError(detail.error);
@@ -47,25 +47,26 @@ const callSaspay = async (body) => {
   throw new UserError("Le paiement est momentanément indisponible. Réessaie plus tard.");
 };
 
-const isSaspayUrl = (value) => {
+const providerHosts = ["saspay.me", "notchpay.co"];
+const isProviderUrl = (value) => {
   try {
     const { protocol, hostname } = new URL(value);
-    return protocol === "https:" && (hostname === "saspay.me" || hostname.endsWith(".saspay.me"));
+    return protocol === "https:" && providerHosts.some((h) => hostname === h || hostname.endsWith(`.${h}`));
   } catch {
     return false;
   }
 };
 
-/** Prépare l'achat et renvoie l'adresse à ouvrir : page SasPay, ou suivi si c'est déjà payé. */
+/** Prépare l'achat et renvoie l'adresse à ouvrir : page du prestataire, ou suivi si c'est déjà payé. */
 export const startCheckout = async (product) => {
-  const { payment_id, checkout_url, status } = await callSaspay({ action: "checkout", product });
+  const { payment_id, checkout_url, status } = await callPayments({ action: "checkout", product });
   if (status === "paid") return `/payment?id=${payment_id}`;
-  if (!isSaspayUrl(checkout_url)) throw new UserError("La page de paiement n’a pas pu être ouverte.");
+  if (!isProviderUrl(checkout_url)) throw new UserError("La page de paiement n’a pas pu être ouverte.");
   return checkout_url;
 };
 
 export const checkPayment = async (id) =>
-  (await callSaspay({ action: "status", payment_id: id })).status;
+  (await callPayments({ action: "status", payment_id: id })).status;
 
 export const fetchPayment = async (id) =>
   unwrap(

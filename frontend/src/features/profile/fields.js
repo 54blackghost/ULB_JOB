@@ -38,7 +38,7 @@ export const profileFields = [
     label: "Domaine d’activité",
     options: same(sectors),
     empty: "Non précisé",
-    hint: "Sert à choisir tes alertes d’offres.",
+    hint: "Choisit tes alertes, et les offres Premium ouvertes par Starter.",
   },
   {
     name: "experience_level",
